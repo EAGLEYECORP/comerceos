@@ -34,7 +34,7 @@ These have external lead times, so start them on day 1 even though the features 
    ```
    Shared `tsconfig` (strict, `noUncheckedIndexedAccess`), ESLint (with a custom rule banning the raw service-role client outside `packages/db`), Prettier, Vitest, Playwright.
 2. **Supabase**: `supabase init`. Apply `20261201000000_init.sql`. `supabase gen types typescript`. `drizzle-kit pull` → `packages/db`. Seed script (demo workspace with products, orders, invoices).
-3. **CI** (GitHub Actions): install → typecheck → lint → unit → spin up Supabase (CLI) → apply migrations → RLS tests (pgTAP port of `supabase/tests/rls_smoke.sql`) → build. Preview deploys per PR on Vercel with Supabase branching.
+3. **CI** (GitHub Actions): install → typecheck → lint → unit → spin up Supabase (CLI) → apply migrations → SQL test suites in `supabase/tests` (Postgres + pgvector service container) → build. Preview deploys per PR on Vercel with Supabase branching.
 4. **Auth & tenancy**: signup/login (email + Google), `@supabase/ssr` cookies, middleware resolving `/w/[ws]` → membership check, workspace creation (creates the owner membership, default location, number sequences and subscription row in one transaction), workspace switcher, invitations (email via Resend, accept flow), roles.
 5. **App shell**: sidebar, top bar, ⌘K skeleton (navigation only), theme (light/dark), toasts, empty states, `DataTable` v1.
 6. **Observability**: Sentry (both apps), Axiom log drain, PostHog (product analytics + feature flags).

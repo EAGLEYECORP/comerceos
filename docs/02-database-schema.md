@@ -1,6 +1,6 @@
 # 2. Database Schema
 
-The SQL source of truth is **[`supabase/migrations/20261201000000_init.sql`](../supabase/migrations/20261201000000_init.sql)**: 70+ tables, 20 enums, RLS policies, helper functions and the public storefront RPCs. It applies cleanly on Postgres 16 with pgvector. Isolation is smoke-tested in [`supabase/tests/rls_smoke.sql`](../supabase/tests/rls_smoke.sql).
+The SQL source of truth is **[`supabase/migrations/20261201000000_init.sql`](../supabase/migrations/20261201000000_init.sql)**: 70+ tables, 20 enums, RLS policies, helper functions and the public storefront RPCs. It applies cleanly on Postgres 16 with pgvector. The tenancy RPCs live in [`20261202000000_tenancy_rpcs.sql`](../supabase/migrations/20261202000000_tenancy_rpcs.sql). Isolation is enforced by the SQL suites in [`supabase/tests`](../supabase/tests), which run in CI.
 
 This document explains the model. It doesn't repeat the SQL.
 
@@ -129,7 +129,7 @@ The transitions are pure functions in `packages/commerce` / `packages/invoicing`
 5. **Shoppers (anon):** no table grants at all. The storefront calls `storefront.*` security-definer RPCs, which return only published data: `resolve_host`, `get_page`, `get_product`, `search_products`, `track_order(token)`.
 6. **Storage:** the bucket policy requires `(storage.foldername(name))[1]::uuid` to be a workspace the caller is a member of. Public product images live in a separate public bucket under the same path scheme.
 
-### Verified by test (`supabase/tests/rls_smoke.sql`)
+### Verified by test (`supabase/tests/001_rls_isolation.sql`)
 
 | Scenario | Result |
 |---|---|
@@ -139,6 +139,9 @@ The transitions are pure functions in `packages/commerce` / `packages/invoicing`
 | Viewer of A inserts | Rejected |
 | Anon resolves `alpha.commerceos.store` and searches | Gets A's published products only |
 | Anon requests B's product through A's site | `null` |
+| Anon or member queries the `events_default` partition directly | Denied (partitions don't inherit the parent's RLS, so it has its own) |
+
+`002_tenancy_rpcs.sql` covers workspace creation, invitations (hashed tokens, email match, single use), role changes and owner protection. `003_rls_coverage.sql` fails CI if any table lacks RLS or policies, or if `anon` holds a table grant.
 
 ## 2.6 Indexing & scale notes
 

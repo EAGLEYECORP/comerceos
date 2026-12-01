@@ -1,0 +1,89 @@
+/* CommerceOS design tokens (docs/04-ui-ux.md §4.2). Import after `@import "tailwindcss"`. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #ffffff;
+  --surface: #fafafa;
+  --surface-raised: #ffffff;
+  --foreground: #18181b;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --border: #e4e4e7;
+  --input: #d4d4d8;
+  --ring: #6366f1;
+  --accent: #4f46e5;          /* white-label agencies override this */
+  --accent-hover: #4338ca;
+  --accent-foreground: #ffffff;
+  --accent-subtle: #eef2ff;
+  --success: #059669;
+  --success-subtle: #ecfdf5;
+  --warning: #b45309;
+  --warning-subtle: #fffbeb;
+  --danger: #e11d48;
+  --danger-subtle: #fff1f2;
+  --info: #0284c7;
+  --info-subtle: #f0f9ff;
+}
+
+.dark {
+  --background: #09090b;
+  --surface: #111113;
+  --surface-raised: #18181b;
+  --foreground: #fafafa;
+  --muted: #1f1f23;
+  --muted-foreground: #a1a1aa;
+  --border: #27272a;
+  --input: #3f3f46;
+  --ring: #818cf8;
+  --accent: #6366f1;
+  --accent-hover: #818cf8;
+  --accent-foreground: #ffffff;
+  --accent-subtle: #1e1b4b;
+  --success: #34d399;
+  --success-subtle: #022c22;
+  --warning: #fbbf24;
+  --warning-subtle: #2a1d05;
+  --danger: #fb7185;
+  --danger-subtle: #2b0a12;
+  --info: #38bdf8;
+  --info-subtle: #082f49;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-subtle: var(--accent-subtle);
+  --color-success: var(--success);
+  --color-success-subtle: var(--success-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-danger: var(--danger);
+  --color-danger-subtle: var(--danger-subtle);
+  --color-info: var(--info);
+  --color-info-subtle: var(--info-subtle);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-family), ui-monospace, monospace;
+  --radius-control: 6px;
+  --radius-card: 10px;
+  --radius-modal: 14px;
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html { -webkit-font-smoothing: antialiased; }
+  body { background: var(--background); color: var(--foreground); font-size: 14px; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  }
+}
