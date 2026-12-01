@@ -10,14 +10,19 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "node e2e/smoke.cjs"
+    "e2e": "node e2e/smoke.cjs",
+    "e2e:website": "node e2e/website.cjs"
   },
   "dependencies": {
     "@commerceos/ai": "workspace:*",
     "@commerceos/auth": "workspace:*",
+    "@commerceos/blocks": "workspace:*",
     "@commerceos/commerce": "workspace:*",
     "@commerceos/db": "workspace:*",
     "@commerceos/ui": "workspace:*",
+    "@dnd-kit/core": "^6.3.1",
+    "@dnd-kit/sortable": "^10.0.0",
+    "@dnd-kit/utilities": "^3.2.2",
     "@fontsource-variable/inter": "^5.2.8",
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "@supabase/ssr": "^0.7.0",

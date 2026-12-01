@@ -220,6 +220,21 @@ export type InventoryRow = {
   total_count: number;
 };
 
+type SiteRow = {
+  id: string; workspace_id: string; brand_kit_id: string | null; name: string; subdomain: string;
+  status: 'generating' | 'draft' | 'published' | 'suspended'; template_key: string | null;
+  theme: Json; draft_theme: Json; settings: Json; locales: string[]; default_locale: string;
+  currencies: string[]; default_currency: string; seo_defaults: Json; published_at: string | null;
+  created_at: string; updated_at: string;
+};
+type PageRow = {
+  id: string; workspace_id: string; site_id: string; kind: string; title: string; path: string; locale: string;
+  draft_content: Json; published_content: Json | null; seo: Json; is_published: boolean; published_at: string | null;
+  updated_by: string | null; created_at: string; updated_at: string;
+};
+type PageVersionRow = { id: number; workspace_id: string; page_id: string; content: Json; label: string | null; created_by: string | null; created_at: string };
+type NavigationMenuRow = { id: string; workspace_id: string; site_id: string; key: string; locale: string; items: Json; draft_items: Json };
+
 type Table<Row> = { Row: Row; Insert: Partial<Row>; Update: Partial<Row>; Relationships: [] };
 
 export type Database = {
@@ -234,6 +249,10 @@ export type Database = {
       collection_products: Table<CollectionProductRow>;
       brand_kits: Table<BrandKitRow>;
       products: Table<ProductRow>;
+      sites: Table<SiteRow>;
+      pages: Table<PageRow>;
+      page_versions: Table<PageVersionRow>;
+      navigation_menus: Table<NavigationMenuRow>;
     };
     Views: Record<never, never>;
     Functions: {
@@ -330,6 +349,13 @@ export type Database = {
         Returns: { generation_id: string; output: Json }[];
       };
       ai_record_outcome: { Args: { p_generation: string; p_outcome: string }; Returns: undefined };
+      create_site: { Args: { p_workspace: string; p_name: string; p_subdomain: string; p_theme: Json; p_pages: Json }; Returns: string };
+      create_page: { Args: { p_workspace: string; p_site: string; p_title: string; p_path: string; p_content?: Json | null }; Returns: string };
+      publish_site: { Args: { p_workspace: string; p_site: string }; Returns: string };
+      site_changes: {
+        Args: { p_workspace: string; p_site: string };
+        Returns: { unpublished_pages: number; theme_changed: boolean; menus_changed: boolean; status: string; published_at: string | null }[];
+      };
     };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;

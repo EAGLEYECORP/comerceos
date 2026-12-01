@@ -10,6 +10,7 @@ import { z } from 'zod';
 import { runAiAction } from '@/lib/ai';
 import { friendlyError } from '@/lib/errors';
 import { ImageError, processImage } from '@/lib/images';
+import { revalidateWorkspaceStore } from '@/lib/storefront';
 import { createClient } from '@/lib/supabase/server';
 import { getWorkspace, hasPermission } from '@/lib/workspace';
 
@@ -67,7 +68,10 @@ export async function saveProduct(
   const { data: id, error } = await supabase.rpc('save_product', { p_workspace: workspace.id, p_product: parsed.data as SaveProductPayload });
   if (error || !id) return { ok: false, error: friendlyError(error, 'Couldn’t save the product. Please try again.') };
 
-  await Promise.all(aiOutcomes.slice(0, 20).map((o) => supabase.rpc('ai_record_outcome', { p_generation: o.generationId, p_outcome: o.outcome })));
+  await Promise.all([
+    ...aiOutcomes.slice(0, 20).map((o) => supabase.rpc('ai_record_outcome', { p_generation: o.generationId, p_outcome: o.outcome })),
+    revalidateWorkspaceStore(supabase, workspace.id),
+  ]);
   return { ok: true, id };
 }
 
@@ -80,6 +84,7 @@ export async function setProductsStatus(ws: string, ids: string[], status: 'draf
     .eq('workspace_id', workspace.id)
     .in('id', ids.slice(0, 500));
   if (error) return { ok: false as const, error: friendlyError(error, 'Couldn’t update those products.') };
+  await revalidateWorkspaceStore(supabase, workspace.id);
   return { ok: true as const, count: count ?? 0 };
 }
 
@@ -89,6 +94,7 @@ export async function deleteProducts(ws: string, ids: string[]) {
   const { error, count } = await supabase.from('products').delete({ count: 'exact' }).eq('workspace_id', workspace.id).in('id', ids.slice(0, 500));
   if (error) return { ok: false as const, error: friendlyError(error, 'Couldn’t delete those products.') };
   if (!count) return { ok: false as const, error: 'You don’t have permission to delete products.' };
+  await revalidateWorkspaceStore(supabase, workspace.id);
   return { ok: true as const, count };
 }
 

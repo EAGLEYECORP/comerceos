@@ -1,0 +1,60 @@
+/* Storefront theme layer. Theme tokens arrive as CSS variables on .cos-root (themeCssVars). */
+.cos-root {
+  background: var(--c-bg);
+  color: var(--c-text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.6;
+}
+.cos-root :where(h1, h2, h3, h4) {
+  font-family: var(--font-heading);
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.cos-root :where(p) { text-wrap: pretty; }
+.cos-root :where(a) { color: inherit; } /* zero specificity: never overrides .cos-btn colours */
+.cos-muted { color: var(--c-muted); }
+.cos-border { border-color: var(--c-border); }
+.cos-surface { background: var(--c-surface); }
+
+.cos-section { padding-block: var(--space-section); }
+.cos-section[data-pad='sm'] { padding-block: calc(var(--space-section) * 0.5); }
+.cos-section[data-pad='lg'] { padding-block: calc(var(--space-section) * 1.4); }
+.cos-section[data-bg='surface'] { background: var(--c-surface); }
+.cos-section[data-bg='primary'] { background: var(--c-primary); color: var(--c-primary-text); }
+.cos-section[data-bg='primary'] .cos-muted { color: inherit; opacity: 0.82; }
+
+.cos-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+  min-height: 2.75rem; padding: 0.65rem 1.4rem; border-radius: var(--radius);
+  font-weight: 600; font-size: 0.95rem; text-decoration: none; border: 1.5px solid var(--c-primary);
+  background: var(--c-primary); color: var(--c-primary-text); transition: opacity 150ms, transform 150ms;
+}
+.cos-btn:hover { opacity: 0.9; }
+.cos-btn:active { transform: translateY(1px); }
+.cos-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.cos-btn[data-variant='secondary'], .cos-root[data-buttons='outline'] .cos-btn:not([data-variant='solid']) {
+  background: transparent; color: var(--c-text); border-color: currentColor;
+}
+.cos-section[data-bg='primary'] .cos-btn { background: var(--c-primary-text); color: var(--c-primary); border-color: var(--c-primary-text); }
+.cos-section[data-bg='primary'] .cos-btn[data-variant='secondary'] { background: transparent; color: var(--c-primary-text); }
+
+.cos-card { border-radius: var(--radius-card); overflow: hidden; }
+.cos-input {
+  width: 100%; min-height: 2.75rem; padding: 0.6rem 0.9rem; border-radius: var(--radius);
+  border: 1px solid var(--c-border); background: var(--c-bg); color: var(--c-text); font: inherit;
+}
+.cos-input:focus { outline: 2px solid var(--c-primary); outline-offset: 1px; }
+.cos-root :focus-visible { outline: 2px solid var(--c-primary); outline-offset: 2px; }
+.cos-placeholder {
+  background: linear-gradient(135deg, var(--c-surface), color-mix(in srgb, var(--c-border) 70%, var(--c-surface)));
+}
+.cos-prose p + p { margin-top: 1em; }
+
+/* Editor-only affordances (the preview iframe adds .cos-editing to <html>). */
+.cos-editing [data-cos-section] { position: relative; cursor: pointer; }
+.cos-editing [data-cos-section]:hover { outline: 2px dashed color-mix(in srgb, #6366f1 60%, transparent); outline-offset: -2px; }
+.cos-editing [data-cos-section][data-selected='true'] { outline: 2px solid #6366f1; outline-offset: -2px; }
+.cos-editing [data-cos-field]:hover { background: color-mix(in srgb, #6366f1 10%, transparent); cursor: text; }
+.cos-editing [contenteditable] { outline: 2px solid #6366f1 !important; outline-offset: 2px; }

@@ -73,14 +73,24 @@ jobs:
             echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
             echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
             echo "NEXT_PUBLIC_APP_URL=http://localhost:3000"
+            echo "NEXT_PUBLIC_STORE_URL_TEMPLATE=http://{subdomain}.localhost:3001"
+            echo "STOREFRONT_INTERNAL_URL=http://localhost:3001"
+            echo "REVALIDATE_SECRET=ci-secret"
           } > apps/dashboard/.env.local
-      - run: pnpm --filter @commerceos/dashboard build
+          {
+            echo "NEXT_PUBLIC_SUPABASE_URL=$API_URL"
+            echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "REVALIDATE_SECRET=ci-secret"
+          } > apps/storefront/.env.local
+      - run: pnpm --filter @commerceos/dashboard --filter @commerceos/storefront build
       - run: pnpm --filter @commerceos/dashboard exec playwright install --with-deps chromium
-      - name: Run smoke test
+      - name: Run end-to-end tests
         run: |
           pnpm --filter @commerceos/dashboard start &
-          npx --yes wait-on@8.0.4 -t 60000 http://localhost:3000/login
+          pnpm --filter @commerceos/storefront start &
+          npx --yes wait-on@8.0.4 -t 60000 http://localhost:3000/login http://localhost:3001/robots.txt
           pnpm --filter @commerceos/dashboard e2e
+          E2E_STORE_URL_TEMPLATE='http://{sub}.localhost:3001' pnpm --filter @commerceos/dashboard e2e:website
       - uses: actions/upload-artifact@v4
         if: always()
         with:

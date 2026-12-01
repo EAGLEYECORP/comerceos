@@ -61,6 +61,12 @@ These have external lead times, so start them on day 1 even though the features 
 
 ## Sprint 3 (W5–6): Page builder & storefront renderer
 
+> **Status: done.** Measured: publish → live store in ~3 s; Lighthouse (mobile) on product, home, collection, about and contact pages: Performance 92–99, Accessibility 100, Best Practices 100, SEO 100. Deviations:
+> - 20 of the 25 planned sections (no countdown, map, custom code, spacer, blog list yet).
+> - Undo/redo keeps full snapshots (pages are small) rather than Immer patches; autosave writes the draft only, and a version is recorded on each publish (restore from the editor's Page tab).
+> - Starter pages come from a fixed template until the AI generator (Sprint 4); its sample copy isn't localised to the store's currency.
+> - Lessons: tenant routes live in `app/tenant` (folders starting with `_` are private in the App Router); the storefront sets `htmlLimitedBots: /.*/` so metadata is always in `<head>`.
+
 1. **`packages/blocks`**: block registry contract, 25 MVP sections with zod schemas + renderers + editor panels, theme tokens → CSS variables.
 2. **Storefront app**: middleware host resolution (Redis-cached `storefront.resolve_host`), `/_sites/[siteId]/[[...path]]` rewrite, pages from `get_page`, product and collection templates, search, ISR with `revalidateTag`, image CDN, SEO head builder, `sitemap.xml`/`robots.txt` routes, PWA manifest + service worker.
 3. **Editor**: full-screen layout, section tree with dnd-kit, iframe preview with the `postMessage` protocol (select/hover/inline edit), right settings panel auto-generated from zod schemas (with custom controls), undo/redo (Immer patches), autosave → `page_versions`, publish → revalidate.

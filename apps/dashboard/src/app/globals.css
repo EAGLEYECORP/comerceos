@@ -1,3 +1,4 @@
 @import 'tailwindcss';
 @import '@commerceos/ui/styles.css';
 @source '../../../../packages/ui/src';
+@source '../../../../packages/blocks/src';

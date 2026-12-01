@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hashInput, stableStringify } from './hash';
-import { sanitizeDescription } from './sanitize';
+import { sanitizeDescription } from '@commerceos/commerce';
 
 describe('sanitizeDescription', () => {
   it('keeps structure, strips scripts, links, styles and attributes', () => {

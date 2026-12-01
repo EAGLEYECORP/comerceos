@@ -25,7 +25,7 @@ export const NAV_SECTIONS: NavItem[][] = [
     { key: 'invoices', label: 'Invoices', href: (ws) => `/w/${ws}/invoices`, icon: FileText, permission: 'invoices.read', shortcut: 'f', release: 'Sprint 6', description: 'Quotes, invoices and credit notes with PDF, payment links and automatic reminders.' },
   ],
   [
-    { key: 'website', label: 'Website', href: (ws) => `/w/${ws}/website`, icon: Globe, permission: 'site.read', shortcut: 'w', release: 'Sprints 3–4', description: 'AI-generated website and store with a drag-and-drop section editor and custom domains.' },
+    { key: 'website', label: 'Website', href: (ws) => `/w/${ws}/website`, icon: Globe, permission: 'site.read', shortcut: 'w', description: 'AI-generated website and store with a drag-and-drop section editor and custom domains.' },
     { key: 'marketing', label: 'Marketing', href: (ws) => `/w/${ws}/marketing`, icon: Megaphone, permission: 'marketing.read', shortcut: 'm', release: 'V2', description: 'Email and SMS campaigns, automations, segments and discount codes.' },
     { key: 'social', label: 'Social', href: (ws) => `/w/${ws}/social`, icon: MessageCircle, permission: 'social.read', release: 'V2', description: 'Create your brand’s social pages, then plan and schedule posts across every network.' },
     { key: 'ads', label: 'Ads', href: (ws) => `/w/${ws}/ads`, icon: Target, permission: 'ads.read', release: 'V2', description: 'Meta, Google and TikTok ads in one dashboard, with AI creatives and true ROAS.' },

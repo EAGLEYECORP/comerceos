@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { sanitizeDescription, textLength } from '../sanitize';
+import { sanitizeDescription, textLength } from '@commerceos/commerce';
 import type { BrandContext, TaskDefinition } from '../types';
 import { brandSystemPrompt, tooLong, wordProblems } from './shared';
 
