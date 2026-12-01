@@ -37,4 +37,10 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // CommonJS scripts (e.g. e2e/smoke.cjs)
+    files: ['**/*.cjs'],
+    languageOptions: { sourceType: 'commonjs' },
+    rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
 );

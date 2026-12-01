@@ -1,7 +1,10 @@
 'use server';
 
+// Mutations return a result and the client calls router.refresh() on success (or the action
+// redirects). Every workspace page is dynamic, so there is no cache to revalidate. See the note
+// in app/w/[ws]/layout.tsx about loading.tsx.
+
 import { INVITABLE_ROLES, SYSTEM_ROLES, type SystemRoleKey } from '@commerceos/auth';
-import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { publicEnv } from '@/env';
@@ -34,8 +37,6 @@ export async function inviteMember(_: ActionState, form: FormData): Promise<Acti
   const user = await getUser();
   const inviter = (user?.user_metadata as { full_name?: string })?.full_name || user?.email || 'A teammate';
   const sent = await sendEmail({ to: email, ...inviteEmail({ workspace: workspace.name, inviter, role: SYSTEM_ROLES[role].name, url: inviteUrl }) });
-
-  revalidatePath(`/w/${ws}/settings/team`);
   return {
     ok: true,
     inviteUrl,
@@ -53,7 +54,6 @@ export async function revokeInvitation(ws: string, invitationId: string): Promis
     .eq('id', invitationId)
     .eq('workspace_id', workspace.id);
   if (error || !count) return { error: friendlyError(error, 'You can’t revoke this invitation.') };
-  revalidatePath(`/w/${ws}/settings/team`);
   return { ok: true };
 }
 
@@ -63,7 +63,6 @@ export async function changeRole(ws: string, userId: string, role: string): Prom
   const supabase = await createClient();
   const { error } = await supabase.rpc('update_member_role', { p_workspace: workspace.id, p_user: userId, p_role_key: role });
   if (error) return { error: friendlyError(error) };
-  revalidatePath(`/w/${ws}`, 'layout');
   return { ok: true };
 }
 
@@ -73,6 +72,5 @@ export async function removeMember(ws: string, userId: string): Promise<ActionSt
   const { error } = await supabase.rpc('remove_member', { p_workspace: workspace.id, p_user: userId });
   if (error) return { error: friendlyError(error) };
   if (userId === user?.id) redirect('/'); // left the workspace
-  revalidatePath(`/w/${ws}/settings/team`);
   return { ok: true };
 }

@@ -41,7 +41,7 @@ CommerceOS lets a merchant or service business pick a niche and get a **live, se
 | Storefront | **Separate** Next.js app from the dashboard | Different caching (ISR/edge), different security surface, and it can scale on its own |
 | Page builder | JSON block tree (`sections → blocks`) rendered by a shared `@commerceos/blocks` package | One renderer for the editor preview and the live site. AI writes the same JSON |
 | Background work | Inngest | Durable steps, retries, fan-out, cron and per-tenant concurrency keys, with no queue infrastructure to run |
-| AI | Provider-agnostic gateway (`@commerceos/ai`) on the Vercel AI SDK | Route each task to the best or cheapest model, meter credits per workspace, swap providers without touching features |
+| AI | Provider-agnostic gateway (`@commerceos/ai`) calling each vendor through its official SDK (Anthropic SDK for Claude) | Route each task to the best or cheapest model, meter credits per workspace, swap providers without touching features |
 | Payments | Stripe Connect (merchant payments) + Stripe Billing (our SaaS) + PayPal + gateway adapter | Platform fees, payouts and compliance are handled by Stripe. Local gateways plug into one interface |
 | Domains | Vercel Domains API + middleware host resolution | Automatic TLS, so custom domains need no ops work |
 | Analytics | Postgres event table + daily rollups (MVP), Tinybird/ClickHouse (V2) | Ship quickly and move when volume calls for it |

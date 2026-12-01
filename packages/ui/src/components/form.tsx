@@ -56,3 +56,11 @@ export function FormMessage({ tone = 'danger', children }: { tone?: 'danger' | '
     </div>
   );
 }
+
+export function Textarea({ className, ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea className={cn(field, 'h-auto min-h-20 py-2 leading-relaxed', className)} {...props} />;
+}
+
+export function Checkbox({ className, ...props }: Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'>) {
+  return <input type="checkbox" className={cn('size-4 cursor-pointer rounded border-input accent-[var(--accent)]', className)} {...props} />;
+}

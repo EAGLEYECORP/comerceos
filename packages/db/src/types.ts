@@ -55,6 +55,171 @@ type RoleRow = {
   is_system: boolean;
 };
 
+type AssetRow = {
+  id: string;
+  workspace_id: string;
+  storage_path: string;
+  mime_type: string;
+  bytes: number | null;
+  width: number | null;
+  height: number | null;
+  alt_text: string | null;
+  source: string;
+  ai_generation_id: string | null;
+  created_at: string;
+};
+
+type CollectionRow = {
+  id: string;
+  workspace_id: string;
+  handle: string;
+  title: string;
+  description_html: string | null;
+  rules: CollectionRule[] | null;
+  image_asset_id: string | null;
+  seo: Json;
+  created_at: string;
+};
+
+type CollectionProductRow = { collection_id: string; product_id: string; workspace_id: string; position: number };
+
+type BrandKitRow = {
+  id: string;
+  workspace_id: string;
+  name: string;
+  logo_asset_id: string | null;
+  colors: Json;
+  fonts: Json;
+  voice: BrandVoice;
+  tagline: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+type ProductRow = {
+  id: string;
+  workspace_id: string;
+  status: ProductStatus;
+  handle: string;
+  title: string;
+  updated_at: string;
+};
+
+export type ProductStatus = 'draft' | 'active' | 'archived';
+export type CollectionRule = { field: 'tag' | 'product_type' | 'vendor' | 'title'; value: string };
+export type BrandVoice = { tone?: string; audience?: string; banned_words?: string[] };
+
+export type ProductListRow = {
+  id: string;
+  title: string;
+  handle: string;
+  status: ProductStatus;
+  product_type: string | null;
+  vendor: string | null;
+  tags: string[];
+  image_path: string | null;
+  image_alt: string | null;
+  variant_count: number;
+  min_price: number | null;
+  max_price: number | null;
+  currency: string | null;
+  on_hand: number;
+  tracks_inventory: boolean;
+  low_stock: boolean;
+  updated_at: string;
+  total_count: number;
+};
+
+export type ProductVariantDetail = {
+  id: string;
+  title: string;
+  sku: string | null;
+  barcode: string | null;
+  option_values: Record<string, string>;
+  price: number;
+  compare_at_price: number | null;
+  cost: number | null;
+  currency: string;
+  weight_grams: number | null;
+  track_inventory: boolean;
+  allow_backorder: boolean;
+  position: number;
+  on_hand: number;
+  low_stock_threshold: number;
+};
+
+export type ProductMediaDetail = { asset_id: string; path: string; alt_text: string | null; width: number | null; height: number | null };
+
+export type ProductAiContent = {
+  ad_copy?: { headline: string; primary_text: string; description: string };
+  social_posts?: { network: string; text: string }[];
+};
+
+export type ProductDetail = {
+  id: string;
+  title: string;
+  handle: string;
+  status: ProductStatus;
+  kind: 'physical' | 'digital' | 'service';
+  description_html: string | null;
+  bullets: string[];
+  vendor: string | null;
+  product_type: string | null;
+  tags: string[];
+  options: { name: string; values: string[] }[];
+  seo: { meta_title?: string; meta_description?: string };
+  ai_content: ProductAiContent;
+  is_sample: boolean;
+  updated_at: string;
+  variants: ProductVariantDetail[];
+  media: ProductMediaDetail[];
+  collection_ids: string[];
+};
+
+/** Payload for the save_product RPC (supabase/migrations/20261203000000_catalog_media_ai.sql). */
+export type SaveProductPayload = {
+  id?: string;
+  title: string;
+  handle: string;
+  handle_auto: boolean;
+  status: ProductStatus;
+  kind: 'physical' | 'digital' | 'service';
+  description_html: string | null;
+  bullets: string[];
+  vendor: string | null;
+  product_type: string | null;
+  tags: string[];
+  options: { name: string; values: string[] }[];
+  seo: { meta_title?: string; meta_description?: string };
+  ai_content?: ProductAiContent;
+  variants: {
+    id?: string;
+    title: string;
+    sku: string | null;
+    option_values: Record<string, string>;
+    price: number;
+    compare_at_price: number | null;
+    track_inventory: boolean;
+    on_hand: number | null;
+  }[];
+  media: { asset_id: string; alt_text: string | null }[];
+  collection_ids: string[];
+};
+
+export type InventoryRow = {
+  variant_id: string;
+  product_id: string;
+  product_title: string;
+  variant_title: string;
+  sku: string | null;
+  image_path: string | null;
+  on_hand: number;
+  low_stock_threshold: number;
+  track_inventory: boolean;
+  updated_at: string;
+  total_count: number;
+};
+
 type Table<Row> = { Row: Row; Insert: Partial<Row>; Update: Partial<Row>; Relationships: [] };
 
 export type Database = {
@@ -64,6 +229,11 @@ export type Database = {
       invitations: Table<InvitationRow>;
       profiles: Table<ProfileRow>;
       roles: Table<RoleRow>;
+      assets: Table<AssetRow>;
+      collections: Table<CollectionRow>;
+      collection_products: Table<CollectionProductRow>;
+      brand_kits: Table<BrandKitRow>;
+      products: Table<ProductRow>;
     };
     Views: Record<never, never>;
     Functions: {
@@ -96,6 +266,9 @@ export type Database = {
           role_name: string;
           permissions: string[];
           ai_credits: number;
+          niche: string | null;
+          default_locale: string;
+          timezone: string;
         }[];
       };
       workspace_team: {
@@ -121,6 +294,42 @@ export type Database = {
       accept_invitation: { Args: { p_token: string }; Returns: string };
       update_member_role: { Args: { p_workspace: string; p_user: string; p_role_key: string }; Returns: undefined };
       remove_member: { Args: { p_workspace: string; p_user: string }; Returns: undefined };
+      list_products: {
+        Args: { p_workspace: string; p_query?: string | null; p_status?: string | null; p_stock?: string | null; p_sort?: string; p_limit?: number; p_offset?: number };
+        Returns: ProductListRow[];
+      };
+      get_product_detail: { Args: { p_workspace: string; p_product: string }; Returns: ProductDetail | null };
+      save_product: { Args: { p_workspace: string; p_product: SaveProductPayload }; Returns: string };
+      adjust_inventory: { Args: { p_workspace: string; p_variant: string; p_delta: number; p_reason?: string; p_reference?: string | null }; Returns: number };
+      set_inventory: { Args: { p_workspace: string; p_variant: string; p_on_hand: number; p_reason?: string }; Returns: number };
+      set_low_stock_threshold: { Args: { p_workspace: string; p_variant: string; p_threshold: number }; Returns: undefined };
+      list_inventory: {
+        Args: { p_workspace: string; p_query?: string | null; p_filter?: string | null; p_limit?: number; p_offset?: number };
+        Returns: InventoryRow[];
+      };
+      inventory_history: {
+        Args: { p_workspace: string; p_variant: string; p_limit?: number };
+        Returns: { delta: number; reason: string; actor_name: string; created_at: string }[];
+      };
+      collection_product_ids: { Args: { p_workspace: string; p_collection: string }; Returns: string[] };
+      ai_credit_balance: { Args: { p_workspace: string }; Returns: number };
+      ai_reserve: {
+        Args: { p_workspace: string; p_task: string; p_module: string; p_credits: number; p_input: Json; p_input_hash: string; p_entity_type?: string | null; p_entity_id?: string | null };
+        Returns: string;
+      };
+      ai_settle: {
+        Args: {
+          p_generation: string; p_success: boolean; p_credits: number; p_provider: string; p_model: string; p_prompt_version: string;
+          p_output?: Json | null; p_error?: string | null; p_input_tokens?: number | null; p_output_tokens?: number | null;
+          p_cost_usd_micros?: number | null; p_latency_ms?: number | null;
+        };
+        Returns: undefined;
+      };
+      ai_cache_lookup: {
+        Args: { p_workspace: string; p_task: string; p_input_hash: string; p_prompt_version: string };
+        Returns: { generation_id: string; output: Json }[];
+      };
+      ai_record_outcome: { Args: { p_generation: string; p_outcome: string }; Returns: undefined };
     };
     Enums: Record<never, never>;
     CompositeTypes: Record<never, never>;

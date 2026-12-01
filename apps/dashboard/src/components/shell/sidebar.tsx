@@ -51,6 +51,9 @@ export function Sidebar() {
                   <li key={item.key}>
                     <Link
                       href={item.href(workspace.slug)}
+                      // Workspace pages are dynamic and per-user; prefetching all of them on
+                      // every view costs a full server render each (auth + queries).
+                      prefetch={false}
                       aria-current={active ? 'page' : undefined}
                       title={collapsed ? item.label : undefined}
                       className={cn(

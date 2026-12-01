@@ -26,6 +26,8 @@ These have external lead times, so start them on day 1 even though the features 
 
 ## Sprint 1 (W1–2): Foundation
 
+> **Status: done.** Deferred: Sentry/PostHog wiring (needs accounts).
+
 1. **Monorepo scaffold**
    ```bash
    pnpm dlx create-turbo@latest commerceos --package-manager pnpm
@@ -42,6 +44,12 @@ These have external lead times, so start them on day 1 even though the features 
 **DoD:** a user can sign up, create a workspace, invite a teammate with the Viewer role, and the teammate can't mutate anything (UI and RLS). CI is green with RLS tests.
 
 ## Sprint 2 (W3–4): Catalog, media, AI gateway v1
+
+> **Status: done**, with these deviations:
+> - Images are processed with sharp inside the upload action (EXIF orientation, metadata stripped, max 2048px, WebP), not in a worker. The **Inngest worker** moves to Sprint 4, where site generation is its first real user.
+> - The AI gateway uses the official Anthropic SDK rather than the Vercel AI SDK (see architecture §1.5). Moderation is covered by the provider's refusals and a claims/banned-words check that triggers one rewrite.
+> - Products list is table-only (no grid view yet).
+> - The DoD's "under 15 s" for AI generation needs an API key to measure; without one, the flow is verified end to end up to the provider call (refund on failure included).
 
 1. **Assets**: Storage buckets (`public-media`, `private`), upload via signed URLs, image pipeline (sharp in worker: resize set, AVIF/WebP, EXIF strip), MediaPicker component.
 2. **Products**: list (table + grid, filters, search via FTS), editor (title, rich text, bullets, media, options & variants generator, pricing, SEO tab), collections (manual + smart rules), inventory levels on variants, movements ledger, low-stock threshold.

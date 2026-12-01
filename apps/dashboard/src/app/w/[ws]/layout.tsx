@@ -6,6 +6,12 @@ import { WorkspaceProvider } from '@/components/shell/workspace-provider';
 import { requireUser } from '@/lib/session';
 import { getMyWorkspaces, getWorkspace } from '@/lib/workspace';
 
+/*
+ * No loading.tsx at this level, on purpose: with a route-level loading boundary here, Next 15.5
+ * intermittently left server-action transitions pending forever (redirects and revalidations
+ * never applied; the form stayed busy). Reproduced in e2e at 15–30% of actions; 0 of 45 without
+ * the boundary. Use <Suspense> inside individual pages for slow sections instead.
+ */
 export default async function WorkspaceLayout({ children, params }: { children: React.ReactNode; params: Promise<{ ws: string }> }) {
   const { ws } = await params;
   const user = await requireUser(`/w/${ws}`);

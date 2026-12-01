@@ -120,6 +120,8 @@ Each step is an Inngest `step.run`, so a failed image generation retries on its 
 
 ## 1.5 AI gateway (`@commerceos/ai`)
 
+> **As built (Sprint 2):** one provider adapter, Claude via the official `@anthropic-ai/sdk`, using structured outputs (`client.beta.messages.parse` + zod) and server-side refusal fallbacks (`fallbacks: "default"`). Every task currently routes to `claude-opus-5-5`; the router (`packages/ai/src/router.ts`) is where individual tasks move to other models. Other vendors join as adapters built on their own official SDKs. Metering runs through the `ai_reserve` / `ai_settle` / `ai_cache_lookup` SQL functions: credits are reserved before the call and refunded in full on any failure.
+
 ```
 feature code ──▶ ai.run({ task: 'product.seo_description', workspaceId, input, brand })
                     │

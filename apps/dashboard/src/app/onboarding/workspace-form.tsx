@@ -50,7 +50,6 @@ export function WorkspaceForm() {
             name="slug"
             value={slug}
             required
-            pattern="[a-z0-9-]{3,40}"
             className="h-9 min-w-0 flex-1 bg-transparent pr-3 text-sm outline-none"
             onChange={(e) => {
               setSlugTouched(true);

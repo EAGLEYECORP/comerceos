@@ -14,6 +14,9 @@ export type WorkspaceContext = {
   role: { key: string; name: string };
   permissions: string[];
   aiCredits: number;
+  niche: string | null;
+  locale: string;
+  timezone: string;
 };
 
 /** Resolves /w/[ws] for the signed-in user. 404s for non-members (no existence leak). */
@@ -32,6 +35,9 @@ export const getWorkspace = cache(async (slug: string): Promise<WorkspaceContext
     role: { key: row.role_key, name: row.role_name },
     permissions: row.permissions,
     aiCredits: Number(row.ai_credits),
+    niche: row.niche,
+    locale: row.default_locale,
+    timezone: row.timezone,
   };
 });
 

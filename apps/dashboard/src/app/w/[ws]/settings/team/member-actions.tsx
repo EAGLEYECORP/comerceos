@@ -2,12 +2,14 @@
 
 import { INVITABLE_ROLES, SYSTEM_ROLES } from '@commerceos/auth';
 import { Button, Select } from '@commerceos/ui';
+import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 import { toast } from 'sonner';
 import { changeRole, removeMember, revokeInvitation } from './actions';
 
 export function RoleSelect({ ws, userId, roleKey, name }: { ws: string; userId: string; roleKey: string; name: string }) {
   const [pending, start] = useTransition();
+  const router = useRouter();
   return (
     <Select
       aria-label={`Role for ${name}`}
@@ -19,7 +21,10 @@ export function RoleSelect({ ws, userId, roleKey, name }: { ws: string; userId: 
         start(async () => {
           const res = await changeRole(ws, userId, role);
           if (res.error) toast.error(res.error);
-          else toast.success(`${name} is now ${SYSTEM_ROLES[role as keyof typeof SYSTEM_ROLES].name}`);
+          else {
+            toast.success(`${name} is now ${SYSTEM_ROLES[role as keyof typeof SYSTEM_ROLES].name}`);
+            router.refresh();
+          }
         });
       }}
     >
@@ -30,6 +35,7 @@ export function RoleSelect({ ws, userId, roleKey, name }: { ws: string; userId: 
 
 export function RemoveMemberButton({ ws, userId, name, self }: { ws: string; userId: string; name: string; self: boolean }) {
   const [pending, start] = useTransition();
+  const router = useRouter();
   return (
     <Button
       variant="ghost"
@@ -42,7 +48,10 @@ export function RemoveMemberButton({ ws, userId, name, self }: { ws: string; use
         start(async () => {
           const res = await removeMember(ws, userId);
           if (res?.error) toast.error(res.error);
-          else toast.success(`${name} was removed`);
+          else {
+            toast.success(`${name} was removed`);
+            router.refresh();
+          }
         });
       }}
     >
@@ -53,6 +62,7 @@ export function RemoveMemberButton({ ws, userId, name, self }: { ws: string; use
 
 export function RevokeInviteButton({ ws, id, email }: { ws: string; id: string; email: string }) {
   const [pending, start] = useTransition();
+  const router = useRouter();
   return (
     <Button
       variant="ghost"
@@ -62,7 +72,10 @@ export function RevokeInviteButton({ ws, id, email }: { ws: string; id: string; 
         start(async () => {
           const res = await revokeInvitation(ws, id);
           if (res.error) toast.error(res.error);
-          else toast.success(`Invitation for ${email} revoked`);
+          else {
+            toast.success(`Invitation for ${email} revoked`);
+            router.refresh();
+          }
         })
       }
     >

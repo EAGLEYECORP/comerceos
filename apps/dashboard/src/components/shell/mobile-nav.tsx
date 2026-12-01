@@ -26,7 +26,7 @@ export function MobileNav() {
       {tabs.map((t) => {
         const active = t.exact ? pathname === t.href : pathname.startsWith(t.href);
         return (
-          <Link key={t.href} href={t.href} aria-current={active ? 'page' : undefined} className={cn('flex flex-1 flex-col items-center justify-center gap-1 text-[11px]', active ? 'text-accent' : 'text-muted-foreground')}>
+          <Link key={t.href} href={t.href} prefetch={false} aria-current={active ? 'page' : undefined} className={cn('flex flex-1 flex-col items-center justify-center gap-1 text-[11px]', active ? 'text-accent' : 'text-muted-foreground')}>
             <t.icon className="size-5" aria-hidden />
             {t.label}
           </Link>

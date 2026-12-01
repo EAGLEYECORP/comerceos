@@ -2,7 +2,7 @@
 
 **One dashboard to launch and run an online business.** You get a website and store, social pages, product content, invoicing, ads, SEO, CRM and marketing, all in one multi-tenant workspace.
 
-**Status:** Sprint 1 (Foundation) is built: monorepo, database schema with RLS, auth, workspaces, team & roles, app shell, CI. See the [implementation plan](docs/05-implementation-plan.md) for what comes next.
+**Status:** Sprints 1–2 are built: monorepo, database with RLS, auth, workspaces, team & roles, app shell, products with variants and images, inventory ledger, collections, AI product content with credit metering, CI with SQL and end-to-end tests. See the [implementation plan](docs/05-implementation-plan.md) for what comes next.
 
 ## Repository layout
 
@@ -12,6 +12,8 @@ apps/
   storefront/    Next.js 15 tenant sites: host → site resolution (page renderer arrives in Sprint 3)
 packages/
   auth/          role/permission matrix (mirrors SQL, with a drift test), slug rules
+  ai/            AI gateway: Claude via the Anthropic SDK, task definitions, credit metering, cache
+  commerce/      money (minor units, parsing per currency) and variant generation
   db/            Drizzle schema generated from the migrations, forWorkspace() tenancy guard, Supabase types
   ui/            design system: tokens (light/dark), Button, Field, Card, Badge, Dialog, DropdownMenu…
   config/        shared tsconfig + ESLint (blocks service-role access outside packages/db)
@@ -28,12 +30,11 @@ Requirements: Node 22+, pnpm 10, and a Supabase project (or the Supabase CLI wit
 ```bash
 pnpm install
 
-# 1. Database: apply the migrations
-supabase start            # local stack, or link a hosted project
-supabase db reset         # applies supabase/migrations
+# 1. Database: start the local stack (applies supabase/migrations), or link a hosted project
+supabase start -x studio,imgproxy,edge-runtime,logflare,vector,realtime,mailpit,postgres-meta,supavisor
 
-# 2. In Supabase → API settings, add `storefront` to the exposed schemas
-#    (the storefront app reads published data through storefront.* RPCs).
+# 2. Hosted projects only: add `storefront` to the exposed schemas in API settings
+#    (supabase/config.toml already does this locally).
 
 # 3. Environment
 cp .env.example apps/dashboard/.env.local
@@ -44,6 +45,7 @@ pnpm dev                  # dashboard → http://localhost:3000, storefront → 
 ```
 
 Without `RESEND_API_KEY`, invitation emails aren't sent; the Team page shows the invite link to copy instead.
+Without `ANTHROPIC_API_KEY`, AI buttons show “AI isn’t set up” and no credits are charged.
 
 ## Checks
 
@@ -53,6 +55,7 @@ Without `RESEND_API_KEY`, invitation emails aren't sent; the Team page shows the
 | `pnpm lint` | ESLint (Next, React hooks, tenancy import guard) |
 | `pnpm test` | Vitest: permissions + SQL parity, slugs, `forWorkspace`, redirects, host parsing |
 | `pnpm build` | Production builds of both apps |
+| `E2E_BASE_URL=http://localhost:3000 pnpm --filter @commerceos/dashboard e2e` | Browser smoke test against the running dashboard + local Supabase (sign-up → product → inventory → collections → team → viewer access → mobile). Runs in CI |
 | `DATABASE_URL=… pnpm db:test` | Applies every migration to a fresh database and runs `supabase/tests/*.sql` (RLS isolation, tenancy RPCs, RLS coverage). Needs Postgres 15+ with pgvector |
 
 After adding a migration, regenerate the Drizzle schema: `DATABASE_URL=… pnpm --filter @commerceos/db db:pull`.
@@ -71,4 +74,4 @@ After adding a migration, regenerate the Drizzle schema: `DATABASE_URL=… pnpm 
 
 ## Stack
 
-Next.js 15 (App Router, RSC, Server Actions) · TypeScript · Tailwind v4 · Supabase (Postgres, Auth, RLS) · Drizzle ORM · Turborepo + pnpm. Later sprints add Inngest, Stripe Connect, Resend, the AI gateway (Claude / OpenAI / Grok) and Vercel Domains.
+Next.js 15 (App Router, RSC, Server Actions) · TypeScript · Tailwind v4 · Supabase (Postgres, Auth, Storage, RLS) · Drizzle ORM · Anthropic SDK (Claude) · sharp · Tiptap · Turborepo + pnpm. Later sprints add Inngest, Stripe Connect, Resend and Vercel Domains.

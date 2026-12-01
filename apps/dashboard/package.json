@@ -9,16 +9,22 @@
     "start": "next start -p 3000",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "e2e": "node e2e/smoke.cjs"
   },
   "dependencies": {
+    "@commerceos/ai": "workspace:*",
     "@commerceos/auth": "workspace:*",
+    "@commerceos/commerce": "workspace:*",
     "@commerceos/db": "workspace:*",
     "@commerceos/ui": "workspace:*",
     "@fontsource-variable/inter": "^5.2.8",
     "@fontsource-variable/jetbrains-mono": "^5.2.8",
     "@supabase/ssr": "^0.7.0",
     "@supabase/supabase-js": "^2.75.0",
+    "@tiptap/pm": "^3.7.2",
+    "@tiptap/react": "^3.7.2",
+    "@tiptap/starter-kit": "^3.7.2",
     "cmdk": "^1.1.1",
     "lucide-react": "^0.545.0",
     "next": "~15.5.4",
@@ -26,6 +32,7 @@
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
     "server-only": "^0.0.1",
+    "sharp": "^0.34.4",
     "sonner": "^2.0.7",
     "zod": "^4.1.12"
   },
@@ -36,6 +43,7 @@
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
     "eslint": "^9.39.0",
+    "playwright": "1.63.0",
     "tailwindcss": "^4.1.14",
     "typescript": "~5.9.3",
     "vitest": "^3.2.4"

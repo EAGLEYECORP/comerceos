@@ -181,7 +181,7 @@ end $$;
 -- Public preview of an invitation (for the accept page, before sign-in).
 create or replace function public.invitation_preview(p_token text)
 returns table (workspace_name text, email text, role_name text, expired boolean, accepted boolean)
-language sql stable security definer set search_path = public as $$
+language sql stable security definer set search_path = public, extensions as $$
   select w.name, i.email::text, r.name, i.expires_at < now(), i.accepted_at is not null
   from invitations i
   join workspaces w on w.id = i.workspace_id

@@ -12,3 +12,6 @@ coverage/
 # Next.js
 next-env.d.ts
 *.tsbuildinfo
+
+# e2e screenshots
+apps/*/e2e/.artifacts/

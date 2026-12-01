@@ -19,8 +19,8 @@ export const NAV_SECTIONS: NavItem[][] = [
   [
     { key: 'home', label: 'Home', href: (ws) => `/w/${ws}`, icon: Home, shortcut: 'h' },
     { key: 'orders', label: 'Orders', href: (ws) => `/w/${ws}/orders`, icon: Package, permission: 'orders.read', shortcut: 'o', release: 'Sprint 5', description: 'Track every order from payment to delivery, with fulfillment, refunds and live tracking pages.' },
-    { key: 'products', label: 'Products', href: (ws) => `/w/${ws}/products`, icon: Tag, permission: 'catalog.read', shortcut: 'p', release: 'Sprint 2', description: 'Your catalog with variants, collections and AI-written titles, descriptions and SEO.' },
-    { key: 'inventory', label: 'Inventory', href: (ws) => `/w/${ws}/inventory`, icon: Boxes, permission: 'catalog.read', shortcut: 'i', release: 'Sprint 2', description: 'Stock levels per variant, movements and low-stock alerts.' },
+    { key: 'products', label: 'Products', href: (ws) => `/w/${ws}/products`, icon: Tag, permission: 'catalog.read', shortcut: 'p', description: 'Your catalog with variants, collections and AI-written titles, descriptions and SEO.' },
+    { key: 'inventory', label: 'Inventory', href: (ws) => `/w/${ws}/inventory`, icon: Boxes, permission: 'catalog.read', shortcut: 'i', description: 'Stock levels per variant, movements and low-stock alerts.' },
     { key: 'customers', label: 'Customers', href: (ws) => `/w/${ws}/customers`, icon: Users, permission: 'customers.read', shortcut: 'c', release: 'Sprint 7', description: 'Customers and leads with order history, notes, tags and a full activity timeline.' },
     { key: 'invoices', label: 'Invoices', href: (ws) => `/w/${ws}/invoices`, icon: FileText, permission: 'invoices.read', shortcut: 'f', release: 'Sprint 6', description: 'Quotes, invoices and credit notes with PDF, payment links and automatic reminders.' },
   ],

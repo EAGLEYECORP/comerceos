@@ -23,3 +23,18 @@ export function DialogContent({ className, children, ...props }: React.Component
     </DialogPrimitive.Portal>
   );
 }
+
+/** Right-hand panel for review and quick edits (docs/04-ui-ux.md: Sheet). */
+export function SheetContent({ className, children, ...props }: React.ComponentProps<typeof DialogPrimitive.Content>) {
+  return (
+    <DialogPrimitive.Portal>
+      <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/30" />
+      <DialogPrimitive.Content
+        className={cn('fixed inset-y-0 right-0 z-50 flex w-full max-w-xl flex-col border-l border-border bg-surface-raised shadow-2xl', className)}
+        {...props}
+      >
+        {children}
+      </DialogPrimitive.Content>
+    </DialogPrimitive.Portal>
+  );
+}

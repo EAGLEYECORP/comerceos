@@ -3,6 +3,7 @@
 import { INVITABLE_ROLES, SYSTEM_ROLES } from '@commerceos/auth';
 import { Button, FormMessage, Input, Label, Select } from '@commerceos/ui';
 import { Check, Copy } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useActionState, useEffect, useRef, useState } from 'react';
 import type { ActionState } from '@/lib/errors';
 import { inviteMember } from './actions';
@@ -14,9 +15,12 @@ export function InviteForm({ ws }: { ws: string }) {
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const copied = !!state.inviteUrl && copiedUrl === state.inviteUrl;
 
+  const router = useRouter();
   useEffect(() => {
-    if (state.ok) formRef.current?.reset();
-  }, [state]);
+    if (!state.ok) return;
+    formRef.current?.reset();
+    router.refresh(); // show the new pending invitation
+  }, [state, router]);
 
   return (
     <div className="grid gap-3">

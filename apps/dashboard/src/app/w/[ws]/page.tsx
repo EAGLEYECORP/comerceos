@@ -9,7 +9,10 @@ export default async function WorkspaceHome({ params }: { params: Promise<{ ws: 
   const { ws } = await params;
   const [workspace, user] = await Promise.all([getWorkspace(ws), getUser()]);
   const supabase = await createClient();
-  const { data: team } = await supabase.rpc('workspace_team', { p_workspace: workspace.id });
+  const [{ data: team }, { count: productCount }] = await Promise.all([
+    supabase.rpc('workspace_team', { p_workspace: workspace.id }),
+    supabase.from('products').select('id', { count: 'exact', head: true }).eq('workspace_id', workspace.id),
+  ]);
   const firstName = ((user?.user_metadata as { full_name?: string })?.full_name ?? '').split(' ')[0];
 
   // Setup checklist (docs/03-features-and-flows.md §3.0). Items light up as their sprints ship.
@@ -17,7 +20,7 @@ export default async function WorkspaceHome({ params }: { params: Promise<{ ws: 
     { label: 'Create your workspace', done: true },
     { label: 'Invite your team', done: (team?.length ?? 0) > 1, href: `/w/${ws}/settings/team` },
     { label: 'Generate your website', release: 'Sprint 4' },
-    { label: 'Add your products', release: 'Sprint 2' },
+    { label: 'Add your products', done: (productCount ?? 0) > 0, href: `/w/${ws}/products/new` },
     { label: 'Connect payments', release: 'Sprint 5' },
     { label: 'Set shipping & taxes', release: 'Sprint 5' },
     { label: 'Connect your domain', release: 'Sprint 8' },

@@ -1,0 +1,14 @@
+{
+  "name": "@commerceos/commerce",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.ts" },
+  "scripts": { "typecheck": "tsc", "lint": "eslint .", "test": "vitest run" },
+  "devDependencies": {
+    "@commerceos/config": "workspace:*",
+    "eslint": "^9.39.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4"
+  }
+}
