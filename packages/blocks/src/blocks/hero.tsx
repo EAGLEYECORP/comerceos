@@ -11,7 +11,7 @@ export const announcement = defineBlock<{ text: string; link: LinkValue }>({
   description: 'A thin bar for shipping offers or news.',
   style: { background: 'primary', padding: 'sm' },
   fields: [
-    { key: 'text', label: 'Text', type: 'text', default: 'Free shipping on orders over €50', inline: true },
+    { key: 'text', label: 'Text', type: 'text', default: 'New arrivals are here. Take a look', inline: true },
     link('link', 'Link (optional)'),
   ],
   Render: ({ id, props, ctx }) => (

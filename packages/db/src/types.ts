@@ -103,6 +103,7 @@ type ProductRow = {
   handle: string;
   title: string;
   updated_at: string;
+  is_sample: boolean;
 };
 
 export type ProductStatus = 'draft' | 'active' | 'archived';
@@ -235,6 +236,13 @@ type PageRow = {
 type PageVersionRow = { id: number; workspace_id: string; page_id: string; content: Json; label: string | null; created_by: string | null; created_at: string };
 type NavigationMenuRow = { id: string; workspace_id: string; site_id: string; key: string; locale: string; items: Json; draft_items: Json };
 
+export type JobStatus = 'queued' | 'running' | 'completed' | 'failed';
+export type JobRow = {
+  id: string; workspace_id: string; kind: 'site.generate'; status: JobStatus; input: Json; state: Json; progress: Json;
+  result: Json | null; error: string | null; attempts: number; heartbeat_at: string | null; created_by: string | null;
+  created_at: string; finished_at: string | null;
+};
+
 type Table<Row> = { Row: Row; Insert: Partial<Row>; Update: Partial<Row>; Relationships: [] };
 
 export type Database = {
@@ -253,6 +261,7 @@ export type Database = {
       pages: Table<PageRow>;
       page_versions: Table<PageVersionRow>;
       navigation_menus: Table<NavigationMenuRow>;
+      jobs: Table<JobRow>;
     };
     Views: Record<never, never>;
     Functions: {
@@ -351,6 +360,13 @@ export type Database = {
       ai_record_outcome: { Args: { p_generation: string; p_outcome: string }; Returns: undefined };
       create_site: { Args: { p_workspace: string; p_name: string; p_subdomain: string; p_theme: Json; p_pages: Json }; Returns: string };
       create_page: { Args: { p_workspace: string; p_site: string; p_title: string; p_path: string; p_content?: Json | null }; Returns: string };
+      claim_job: { Args: { p_job: string; p_max_attempts?: number }; Returns: JobRow[] };
+      job_is_stale: { Args: { p_job: string }; Returns: boolean };
+      subdomain_available: { Args: { p_subdomain: string }; Returns: boolean };
+      apply_brand: {
+        Args: { p_workspace: string; p_tagline: string; p_voice: Json; p_colors: Json | null; p_fonts: Json | null; p_niche: string | null };
+        Returns: undefined;
+      };
       publish_site: { Args: { p_workspace: string; p_site: string }; Returns: string };
       site_changes: {
         Args: { p_workspace: string; p_site: string };

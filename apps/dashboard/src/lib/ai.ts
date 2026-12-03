@@ -53,22 +53,27 @@ export async function brandContext(workspace: WorkspaceContext): Promise<BrandCo
   };
 }
 
-export type AiActionResult<O> = { ok: true; generationId: string; output: O; cached: boolean; credits: number } | { ok: false; error: string };
+export type AiActionResult<O> =
+  | { ok: true; generationId: string; output: O; cached: boolean; credits: number }
+  | { ok: false; error: string; code?: AiError['code'] };
 
-/** Runs a task for a server action; always returns a serialisable result, never throws AI errors. */
-export async function runAiAction<I, O>(
-  workspace: WorkspaceContext,
+type Supabase = Awaited<ReturnType<typeof createClient>>;
+
+/** Runs a task with an explicit client and brand (background jobs); never throws AI errors. */
+export async function runAiTask<I, O>(
+  supabase: Supabase,
+  workspaceId: string,
+  brand: BrandContext,
   task: TaskDefinition<I, O>,
   input: I,
   opts: { entity?: { type: string; id: string }; regenerate?: boolean } = {},
 ): Promise<AiActionResult<O>> {
   try {
-    const supabase = await createClient();
     const res = await runTask({
       task,
       input,
-      workspaceId: workspace.id,
-      brand: await brandContext(workspace),
+      workspaceId,
+      brand,
       store: supabaseStore(supabase),
       provider: getProvider(),
       entity: opts.entity,
@@ -77,10 +82,21 @@ export async function runAiAction<I, O>(
     return { ok: true, ...res };
   } catch (e) {
     if (e instanceof AiError) {
-      if (e.code !== 'insufficient_credits' && e.code !== 'forbidden') console.error(`[ai] ${task.id} failed: ${e.code}: ${e.message}`);
-      return { ok: false, error: e.userMessage };
+      if (e.code !== 'insufficient_credits' && e.code !== 'forbidden' && e.code !== 'not_configured') console.error(`[ai] ${task.id} failed: ${e.code}: ${e.message}`);
+      return { ok: false, error: e.userMessage, code: e.code };
     }
     console.error(`[ai] ${task.id} failed`, e);
-    return { ok: false, error: 'Something went wrong while generating. Please try again.' };
+    return { ok: false, error: 'Something went wrong while generating. Please try again.', code: 'failed' };
   }
+}
+
+/** Runs a task for a server action as the signed-in user, with the workspace's brand voice. */
+export async function runAiAction<I, O>(
+  workspace: WorkspaceContext,
+  task: TaskDefinition<I, O>,
+  input: I,
+  opts: { entity?: { type: string; id: string }; regenerate?: boolean; brand?: BrandContext } = {},
+): Promise<AiActionResult<O>> {
+  const supabase = await createClient();
+  return runAiTask(supabase, workspace.id, opts.brand ?? (await brandContext(workspace)), task, input, opts);
 }

@@ -6,3 +6,4 @@ export { DEFAULT_MODEL, routeFor, costUsdMicros } from './router';
 export { sanitizeDescription } from '@commerceos/commerce';
 export { hashInput, stableStringify } from './hash';
 export * from './tasks';
+export { brandSystemPrompt, wordProblems, tooLong, languageName } from './tasks/shared';

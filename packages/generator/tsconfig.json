@@ -1,0 +1,1 @@
+{ "extends": "@commerceos/config/tsconfig/base.json", "compilerOptions": { "types": ["node"], "jsx": "react-jsx" }, "include": ["src"] }

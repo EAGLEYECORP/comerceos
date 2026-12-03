@@ -1,8 +1,9 @@
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader } from '@commerceos/ui';
-import { ExternalLink, Menu as MenuIcon, Palette } from 'lucide-react';
+import { ExternalLink, Menu as MenuIcon, Palette, Sparkles } from 'lucide-react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CreateSiteForm } from '@/components/website/create-site-form';
+import { DeleteSamplesButton } from '@/components/website/delete-samples-button';
 import { PagesList } from '@/components/website/pages-list';
 import { PublishButton } from '@/components/website/publish-button';
 import { storeUrl } from '@/lib/storefront';
@@ -22,9 +23,20 @@ export default async function WebsitePage({ params }: { params: Promise<{ ws: st
     return (
       <>
         <PageHeader title="Website" description="Your online store, built from ready-made sections you can edit." />
+        {canEdit && (
+          <Card className="mb-6 max-w-2xl border-accent/40">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2"><Sparkles className="size-4 text-accent" /> Generate your website with AI</CardTitle>
+              <CardDescription>Answer three questions and get a complete site: pages written for your business, a matching design, legal pages and sample products.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Button asChild size="lg"><Link href={`/w/${ws}/launch`}>Start the generator</Link></Button>
+            </CardContent>
+          </Card>
+        )}
         <Card className="max-w-2xl">
           <CardHeader>
-            <CardTitle>Create your website</CardTitle>
+            <CardTitle>Or start from a template</CardTitle>
             <CardDescription>We’ll set up a home page, About and Contact pages with your products. You can change everything before going live.</CardDescription>
           </CardHeader>
           <CardContent>
@@ -35,9 +47,10 @@ export default async function WebsitePage({ params }: { params: Promise<{ ws: st
     );
   }
 
-  const [{ data: pages }, { data: changes }] = await Promise.all([
+  const [{ data: pages }, { data: changes }, { count: samples }] = await Promise.all([
     supabase.from('pages').select('id, title, path, draft_content, published_content, is_published').eq('site_id', site.id).order('path'),
     supabase.rpc('site_changes', { p_workspace: workspace.id, p_site: site.id }),
+    supabase.from('products').select('id', { count: 'exact', head: true }).eq('workspace_id', workspace.id).eq('is_sample', true),
   ]);
   const c = changes?.[0];
   const pending = (c?.unpublished_pages ?? 0) + (c?.theme_changed ? 1 : 0) + (c?.menus_changed ? 1 : 0);
@@ -56,6 +69,15 @@ export default async function WebsitePage({ params }: { params: Promise<{ ws: st
           </>
         }
       />
+      {(samples ?? 0) > 0 && (
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-card border border-warning/40 bg-warning-subtle px-4 py-3 text-[13px]" data-testid="sample-notice">
+          <span><strong className="font-medium">{samples} sample {samples === 1 ? 'product is' : 'products are'} in your store.</strong> Replace them with your own before you start selling.</span>
+          <span className="flex gap-2">
+            <Button asChild size="sm" variant="secondary"><Link href={`/w/${ws}/products`}>Review products</Link></Button>
+            {canEdit && <DeleteSamplesButton ws={ws} count={samples ?? 0} />}
+          </span>
+        </div>
+      )}
       <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
         <div className="grid content-start gap-3">
           <h2 className="text-[15px] font-semibold">Pages</h2>

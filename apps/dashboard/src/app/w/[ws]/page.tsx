@@ -1,5 +1,6 @@
 import { Badge, Card, CardContent, CardDescription, CardHeader, CardTitle } from '@commerceos/ui';
 import { Check, ChevronRight } from 'lucide-react';
+import { PLACEHOLDER } from '@commerceos/generator/legal';
 import Link from 'next/link';
 import { getUser } from '@/lib/session';
 import { createClient } from '@/lib/supabase/server';
@@ -9,17 +10,22 @@ export default async function WorkspaceHome({ params }: { params: Promise<{ ws: 
   const { ws } = await params;
   const [workspace, user] = await Promise.all([getWorkspace(ws), getUser()]);
   const supabase = await createClient();
-  const [{ data: team }, { count: productCount }] = await Promise.all([
+  const [{ data: team }, { count: productCount }, { data: site }] = await Promise.all([
     supabase.rpc('workspace_team', { p_workspace: workspace.id }),
-    supabase.from('products').select('id', { count: 'exact', head: true }).eq('workspace_id', workspace.id),
+    supabase.from('products').select('id', { count: 'exact', head: true }).eq('workspace_id', workspace.id).eq('is_sample', false),
+    supabase.from('sites').select('id, status').eq('workspace_id', workspace.id).maybeSingle(),
   ]);
+  const { data: legal } = site ? await supabase.from('pages').select('draft_content').eq('site_id', site.id).eq('kind', 'legal') : { data: null };
+  const legalIncomplete = (legal ?? []).some((p) => PLACEHOLDER.test(JSON.stringify(p.draft_content)));
   const firstName = ((user?.user_metadata as { full_name?: string })?.full_name ?? '').split(' ')[0];
 
   // Setup checklist (docs/03-features-and-flows.md §3.0). Items light up as their sprints ship.
   const checklist = [
     { label: 'Create your workspace', done: true },
     { label: 'Invite your team', done: (team?.length ?? 0) > 1, href: `/w/${ws}/settings/team` },
-    { label: 'Generate your website', release: 'Sprint 4' },
+    { label: 'Generate your website', done: !!site, href: site ? `/w/${ws}/website` : `/w/${ws}/launch` },
+    ...(legal?.length ? [{ label: 'Complete your legal pages', done: !legalIncomplete, href: `/w/${ws}/website` }] : []),
+    { label: 'Publish your website', done: site?.status === 'published', href: `/w/${ws}/website` },
     { label: 'Add your products', done: (productCount ?? 0) > 0, href: `/w/${ws}/products/new` },
     { label: 'Connect payments', release: 'Sprint 5' },
     { label: 'Set shipping & taxes', release: 'Sprint 5' },

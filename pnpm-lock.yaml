@@ -35,6 +35,9 @@ importers:
       '@commerceos/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@commerceos/generator':
+        specifier: workspace:*
+        version: link:../../packages/generator
       '@commerceos/ui':
         specifier: workspace:*
         version: link:../../packages/ui
@@ -323,6 +326,49 @@ importers:
       eslint:
         specifier: ^9.39.0
         version: 9.39.5(jiti@2.7.0)
+      typescript:
+        specifier: ~5.9.3
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.4
+        version: 3.2.7(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0)(tsx@4.23.15)
+
+  packages/generator:
+    dependencies:
+      '@commerceos/ai':
+        specifier: workspace:*
+        version: link:../ai
+      '@commerceos/auth':
+        specifier: workspace:*
+        version: link:../auth
+      '@commerceos/blocks':
+        specifier: workspace:*
+        version: link:../blocks
+      '@commerceos/commerce':
+        specifier: workspace:*
+        version: link:../commerce
+      zod:
+        specifier: ^4.1.12
+        version: 4.6.7
+    devDependencies:
+      '@commerceos/config':
+        specifier: workspace:*
+        version: link:../config
+      '@types/node':
+        specifier: ^22.18.0
+        version: 22.20.7
+      '@types/react':
+        specifier: ^19.2.2
+        version: 19.3.3
+      eslint:
+        specifier: ^9.39.0
+        version: 9.39.5(jiti@2.7.0)
+      react:
+        specifier: ^19.2.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.2.0
+        version: 19.3.1(react@19.3.1)
       typescript:
         specifier: ~5.9.3
         version: 5.9.3

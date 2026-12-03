@@ -1,0 +1,34 @@
+{
+  "name": "@commerceos/generator",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./niches": "./src/niches.ts",
+    "./legal": "./src/legal.ts",
+    "./copy-schema": "./src/copy-schema.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@commerceos/ai": "workspace:*",
+    "@commerceos/auth": "workspace:*",
+    "@commerceos/blocks": "workspace:*",
+    "@commerceos/commerce": "workspace:*",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@commerceos/config": "workspace:*",
+    "@types/node": "^22.18.0",
+    "@types/react": "^19.2.2",
+    "eslint": "^9.39.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "typescript": "~5.9.3",
+    "vitest": "^3.2.4"
+  }
+}

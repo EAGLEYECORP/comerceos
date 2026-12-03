@@ -29,5 +29,5 @@ export async function createWorkspace(_: ActionState, form: FormData): Promise<A
     p_timezone: d.timezone || 'UTC',
   });
   if (error || !data) return { error: friendlyError(error) };
-  redirect(`/w/${data.slug}`);
+  redirect(`/w/${data.slug}/launch`); // first stop: the website generator
 }

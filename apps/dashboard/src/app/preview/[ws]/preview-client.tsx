@@ -111,7 +111,6 @@ export function PreviewClient(props: {
 
   return (
     <div ref={rootRef}>
-      {/* eslint-disable-next-line @next/next/no-page-custom-font -- theme fonts change live in the preview */}
       <link rel="stylesheet" href={googleFontsHref(theme)} />
       <ThemeRoot theme={theme} className="min-h-dvh">
         <SiteHeader name={props.siteName} menu={menus.header} ctx={ctx} />

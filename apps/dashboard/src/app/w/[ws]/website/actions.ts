@@ -3,11 +3,13 @@
 import { isValidSlug } from '@commerceos/auth';
 import { normalizeContent, parseTheme, THEME_PRESETS } from '@commerceos/blocks';
 import type { Json } from '@commerceos/db/types';
+import { mergeCopy, sectionCopy, sectionRewriteTask } from '@commerceos/generator';
 import { z } from 'zod';
+import { runAiAction } from '@/lib/ai';
 import { friendlyError, type ActionState } from '@/lib/errors';
 import { ImageError, processImage } from '@/lib/images';
 import { starterPages } from '@/lib/site-templates';
-import { revalidateStorefront } from '@/lib/storefront';
+import { revalidateStorefront, revalidateWorkspaceStore } from '@/lib/storefront';
 import { createClient } from '@/lib/supabase/server';
 import { getWorkspace, hasPermission } from '@/lib/workspace';
 
@@ -146,4 +148,44 @@ export async function uploadSiteImage(ws: string, form: FormData): Promise<{ ok:
     if (!(e instanceof ImageError)) console.error('[site upload]', e);
     return { ok: false, error: e instanceof ImageError ? e.message : 'Upload failed. Please try again.' };
   }
+}
+
+/** Removes the generator's sample products (products edited by the merchant are no longer samples). */
+export async function deleteSampleProducts(ws: string): Promise<{ ok: true; deleted: number } | { ok: false; error: string }> {
+  const workspace = await getWorkspace(ws);
+  if (!hasPermission(workspace, 'catalog.write')) return { ok: false, error: 'You don’t have permission to delete products.' };
+  const supabase = await createClient();
+  const { error, count } = await supabase.from('products').delete({ count: 'exact' }).eq('workspace_id', workspace.id).eq('is_sample', true);
+  if (error) return { ok: false, error: friendlyError(error, 'Couldn’t delete the samples.') };
+  await revalidateWorkspaceStore(supabase, workspace.id);
+  return { ok: true, deleted: count ?? 0 };
+}
+
+export type RewriteResult =
+  | { ok: true; props: Record<string, unknown>; changes: { field: string; before: string; after: string }[]; credits: number }
+  | { ok: false; error: string };
+
+/** "Rewrite with AI" in the editor: new copy for one section, returned for review (nothing is saved here). */
+export async function rewriteSection(ws: string, rawSection: unknown, instruction: string, pageTitle: string): Promise<RewriteResult> {
+  const workspace = await getWorkspace(ws);
+  if (!hasPermission(workspace, 'site.write')) return { ok: false, error: 'You don’t have permission to edit the website.' };
+  const section = normalizeContent({ version: 1, sections: [rawSection] }).sections[0];
+  if (!section) return { ok: false, error: 'This section can’t be rewritten.' };
+  const task = sectionRewriteTask(section);
+  if (!task) return { ok: false, error: 'This section has no text to rewrite.' };
+  const res = await runAiAction(workspace, task, { section, instruction: instruction.trim().slice(0, 500), pageTitle: pageTitle.slice(0, 80) }, { regenerate: true });
+  if (!res.ok) return { ok: false, error: res.error };
+  const merged = normalizeContent({ version: 1, sections: [mergeCopy(section, res.output)] }).sections[0]!;
+  return { ok: true, props: merged.props, changes: copyDiff(sectionCopy(section), sectionCopy(merged)), credits: res.credits };
+}
+
+function copyDiff(before: unknown, after: unknown, path = ''): { field: string; before: string; after: string }[] {
+  if (typeof before === 'string' || typeof after === 'string') {
+    return before !== after ? [{ field: path, before: typeof before === 'string' ? before : '', after: typeof after === 'string' ? after : '' }] : [];
+  }
+  const keys = new Set([...Object.keys((before ?? {}) as object), ...Object.keys((after ?? {}) as object)]);
+  return [...keys].flatMap((k) => {
+    const label = Array.isArray(before) || Array.isArray(after) ? `${path} ${Number(k) + 1}` : path ? `${path} › ${k}` : k;
+    return copyDiff((before as Record<string, unknown> | undefined)?.[k], (after as Record<string, unknown> | undefined)?.[k], label.trim());
+  });
 }

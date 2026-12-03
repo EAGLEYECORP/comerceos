@@ -10,6 +10,7 @@ import { toast } from 'sonner';
 import { restoreVersion, savePageDraft, savePageSettings, saveThemeDraft } from '@/app/w/[ws]/website/actions';
 import { PublishButton } from '../publish-button';
 import { type EditorCatalog, FieldEditor } from './field-editors';
+import { RewriteWithAi } from './rewrite-with-ai';
 import { SectionList } from './section-list';
 import { ThemePanel } from './theme-panel';
 
@@ -273,6 +274,7 @@ export function SiteEditor(props: Props) {
             </div>
             <div className="grid flex-1 content-start gap-4 overflow-y-auto p-3">
               <p className="text-xs text-muted-foreground">{selectedDef.description} Double-click text in the preview to edit it in place.</p>
+              <RewriteWithAi key={selected.id} ws={props.ws} section={selected} pageTitle={props.page.title} onApply={(p) => updateSection(selected.id, { props: p })} />
               {selectedDef.fields.map((f) => (
                 <FieldEditor key={`${selected.id}-${f.key}`} field={f} value={selected.props[f.key]} catalog={catalog} idPrefix={selected.id}
                   onChange={(v) => updateSection(selected.id, { props: { ...selected.props, [f.key]: v } })} />

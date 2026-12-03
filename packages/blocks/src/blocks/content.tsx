@@ -76,7 +76,7 @@ export const features = defineBlock<Features>({
         { key: 'body', label: 'Text', type: 'textarea', default: '', rows: 2 },
       ],
       default: [
-        { icon: 'truck', title: 'Free shipping', body: 'On all orders over €50.' },
+        { icon: 'truck', title: 'Fast delivery', body: 'Carefully packed and shipped quickly.' },
         { icon: 'refresh', title: '30-day returns', body: 'Changed your mind? Send it back.' },
         { icon: 'shield', title: 'Secure checkout', body: 'Your payment details are always protected.' },
       ],
@@ -256,15 +256,15 @@ export const pricing = defineBlock<Pricing>({
       key: 'items', label: 'Plans', type: 'list', itemLabel: 'plan', max: 4,
       fields: [
         { key: 'name', label: 'Name', type: 'text', default: 'Plan' },
-        { key: 'price', label: 'Price', type: 'text', default: '€49' },
+        { key: 'price', label: 'Price', type: 'text', default: '49' },
         { key: 'period', label: 'Per', type: 'text', default: '/ month' },
         { key: 'features', label: 'Included (one per line)', type: 'textarea', default: '', rows: 4 },
         { key: 'cta', label: 'Button', type: 'link', default: { label: 'Get started', href: '/contact' } },
         { key: 'highlighted', label: 'Highlight this plan', type: 'boolean', default: false },
       ],
       default: [
-        { name: 'Essential', price: '€49', period: '/ month', features: 'One session per month\nEmail support', highlighted: false },
-        { name: 'Complete', price: '€99', period: '/ month', features: 'Weekly sessions\nPriority support\nPersonal plan', highlighted: true },
+        { name: 'Essential', price: '49', period: '/ month', features: 'One session per month\nEmail support', highlighted: false },
+        { name: 'Complete', price: '99', period: '/ month', features: 'Weekly sessions\nPriority support\nPersonal plan', highlighted: true },
       ],
     },
   ],

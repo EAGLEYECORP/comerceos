@@ -64,7 +64,7 @@ These have external lead times, so start them on day 1 even though the features 
 > **Status: done.** Measured: publish → live store in ~3 s; Lighthouse (mobile) on product, home, collection, about and contact pages: Performance 92–99, Accessibility 100, Best Practices 100, SEO 100. Deviations:
 > - 20 of the 25 planned sections (no countdown, map, custom code, spacer, blog list yet).
 > - Undo/redo keeps full snapshots (pages are small) rather than Immer patches; autosave writes the draft only, and a version is recorded on each publish (restore from the editor's Page tab).
-> - Starter pages come from a fixed template until the AI generator (Sprint 4); its sample copy isn't localised to the store's currency.
+> - Starter pages come from a fixed template until the AI generator (Sprint 4). Euro-specific sample copy was removed in Sprint 4.
 > - Lessons: tenant routes live in `app/tenant` (folders starting with `_` are private in the App Router); the storefront sets `htmlLimitedBots: /.*/` so metadata is always in `<head>`.
 
 1. **`packages/blocks`**: block registry contract, 25 MVP sections with zod schemas + renderers + editor panels, theme tokens → CSS variables.
@@ -83,6 +83,16 @@ These have external lead times, so start them on day 1 even though the features 
 5. **Setup checklist** in the sidebar.
 
 **DoD:** 20 test runs across 6 niches give a publishable site every time (manual quality rubric ≥ 4/5 on 80%). Median generation time is under 3 min. Killing the worker mid-run resumes correctly.
+
+> **Status: done**, verified end to end (`e2e/launch.cjs`, in CI): a new workspace lands in the wizard, the generated site publishes with its pages, legal pages and sample products live on the store; the dashboard is killed mid-generation and the job resumes from its last finished step with no duplicate site, products or AI calls. The template path takes about 3 s including the wizard; resuming after a crash waits out the 45 s heartbeat window. Deviations:
+> - **Durable jobs without Inngest** (needs a cloud account): a `jobs` table with per-step outputs, `claim_job` (row lock, 45 s heartbeat staleness, attempt cap) and a runner started with `after()` that acts as the signed-in user, so RLS applies. The wizard polls and re-claims a stale job. Steps are idempotent at their side effects (site creation reuses a site created before a crash; products skip existing handles). Inngest can replace the runner later; the step functions don't change.
+> - **The look is chosen interactively** (step 2 of the wizard: three AI directions, contrast-checked with one repair; designer presets when AI is unavailable), so the job starts with the brand decided. Steps run in sequence, not in parallel, to keep progress readable and credits predictable.
+> - **No logo or product images**: there is no image model yet. The store name is the wordmark; sample products have no photos.
+> - **The model writes copy, never layout**: a per-page output schema is derived from the blocks' field declarations (text, link labels, list items, icons), merged into the family template and clamped to field limits. Testimonials, figures and prices stay as editable examples, never generated.
+> - **Legal pages are deterministic templates** (EN/FR; EU withdrawal right, GDPR, French legal notice), not AI-written. Missing details are [placeholders] the setup checklist flags.
+> - **Without AI** every step falls back to the family templates (English copy) and the wizard says so; after a `not_configured`/no-credits error the remaining steps skip the model.
+> - **Not verified here:** real-model copy quality (the 20-run rubric) and median time with real latency; both need an API key. The mock Anthropic server (`e2e/mock-anthropic.cjs`) checks the plumbing, schemas and fallbacks.
+> - Setup checklist is on the Home page (with generate, publish and legal-page items), not in the sidebar.
 
 ## Sprint 5 (W9–10): Checkout, payments, orders
 

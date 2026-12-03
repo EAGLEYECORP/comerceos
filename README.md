@@ -2,7 +2,7 @@
 
 **One dashboard to launch and run an online business.** You get a website and store, social pages, product content, invoicing, ads, SEO, CRM and marketing, all in one multi-tenant workspace.
 
-**Status:** Sprints 1–3 are built: website builder with live-preview editor, themes and publishing, multi-tenant storefront, monorepo, database with RLS, auth, workspaces, team & roles, app shell, products with variants and images, inventory ledger, collections, AI product content with credit metering, CI with SQL and end-to-end tests. See the [implementation plan](docs/05-implementation-plan.md) for what comes next.
+**Status:** Sprints 1–4 are built: AI website generator (onboarding wizard, durable resumable jobs, AI looks and copy with template fallback, legal pages, sample products, “Rewrite with AI” in the editor), website builder with live-preview editor, themes and publishing, multi-tenant storefront, monorepo, database with RLS, auth, workspaces, team & roles, app shell, products with variants and images, inventory ledger, collections, AI product content with credit metering, CI with SQL and end-to-end tests. See the [implementation plan](docs/05-implementation-plan.md) for what comes next.
 
 ## Repository layout
 
@@ -11,6 +11,7 @@ apps/
   dashboard/     Next.js 15 merchant app: auth, onboarding, workspaces, team, app shell (⌘K, sidebar, mobile tabs)
   storefront/    Next.js 15 tenant sites: host → site, themed pages, product/collection/search, SEO files, PWA
 packages/
+  generator/     AI site generator: template families, copy schemas from block fields, AI tasks, legal pages, durable step runner
   blocks/        page-builder sections (fields → schema, editor form, renderer), themes, shared by editor and storefront
   auth/          role/permission matrix (mirrors SQL, with a drift test), slug rules
   ai/            AI gateway: Claude via the Anthropic SDK, task definitions, credit metering, cache
@@ -46,7 +47,8 @@ pnpm dev                  # dashboard → http://localhost:3000, stores → http
 ```
 
 Without `RESEND_API_KEY`, invitation emails aren't sent; the Team page shows the invite link to copy instead.
-Without `ANTHROPIC_API_KEY`, AI buttons show “AI isn’t set up” and no credits are charged.
+Without `ANTHROPIC_API_KEY`, AI buttons show “AI isn’t set up” and no credits are charged; the website generator falls back to its templates.
+To try the AI paths without a key, run the mock API (`pnpm --filter @commerceos/dashboard mock:anthropic`) and start the dashboard with `ANTHROPIC_BASE_URL=http://localhost:4010 ANTHROPIC_API_KEY=test-key`.
 
 ## Checks
 
@@ -58,6 +60,7 @@ Without `ANTHROPIC_API_KEY`, AI buttons show “AI isn’t set up” and no cred
 | `pnpm build` | Production builds of both apps |
 | `E2E_BASE_URL=http://localhost:3000 pnpm --filter @commerceos/dashboard e2e` | Browser smoke test against the running dashboard + local Supabase (sign-up → product → inventory → collections → team → viewer access → mobile). Runs in CI |
 | `E2E_STORE_URL_TEMPLATE='http://{sub}.localhost:3001' pnpm --filter @commerceos/dashboard e2e:website` | Website builder + storefront: create site, edit in the live preview, theme, publish (measures time to live), store pages, SEO files, forms, draft isolation, menus |
+| `E2E_STORE_URL_TEMPLATE='http://{sub}.localhost:3001' pnpm --filter @commerceos/dashboard e2e:launch` | Website generator (build first; starts its own dashboard on :3200 and a mock Anthropic API): template path, publish, AI path, kill the server mid-generation and resume, “Rewrite with AI” |
 | `DATABASE_URL=… pnpm db:test` | Applies every migration to a fresh database and runs `supabase/tests/*.sql` (RLS isolation, tenancy RPCs, RLS coverage). Needs Postgres 15+ with pgvector |
 
 After adding a migration, regenerate the Drizzle schema: `DATABASE_URL=… pnpm --filter @commerceos/db db:pull`.
@@ -76,4 +79,4 @@ After adding a migration, regenerate the Drizzle schema: `DATABASE_URL=… pnpm 
 
 ## Stack
 
-Next.js 15 (App Router, RSC, Server Actions) · TypeScript · Tailwind v4 · Supabase (Postgres, Auth, Storage, RLS) · Drizzle ORM · Anthropic SDK (Claude) · sharp · Tiptap · Turborepo + pnpm. Later sprints add Inngest, Stripe Connect, Resend and Vercel Domains.
+Next.js 15 (App Router, RSC, Server Actions) · TypeScript · Tailwind v4 · Supabase (Postgres, Auth, Storage, RLS) · Drizzle ORM · Anthropic SDK (Claude) · sharp · Tiptap · Turborepo + pnpm. Later sprints add Stripe Connect, Resend and Vercel Domains.

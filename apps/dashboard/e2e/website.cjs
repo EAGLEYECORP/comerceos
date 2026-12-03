@@ -56,7 +56,7 @@ async function waitForText(page, url, text, timeoutMs) {
   await page.fill('#name', 'Luna Skin');
   await page.fill('#slug', slug);
   await page.click('button:has-text("Create workspace")');
-  await page.waitForURL(`**/w/${slug}`);
+  await page.waitForURL(`**/w/${slug}/launch`);
   await page.goto(`${B}/w/${slug}/products/new`);
   await page.fill('#title', 'Rose Face Oil');
   await page.fill('#price', '34');

@@ -278,42 +278,6 @@ export const connections = pgTable("connections", {
 	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
 ]);
 
-export const sites = pgTable("sites", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	workspaceId: uuid("workspace_id").notNull(),
-	brandKitId: uuid("brand_kit_id"),
-	name: text().notNull(),
-	// TODO: failed to parse database type 'citext'
-	subdomain: citext("subdomain").notNull(),
-	status: siteStatusInApp().default('draft').notNull(),
-	templateKey: text("template_key"),
-	theme: jsonb().default({}).notNull(),
-	settings: jsonb().default({}).notNull(),
-	locales: text().array().default(["en"]).notNull(),
-	defaultLocale: text("default_locale").default('en').notNull(),
-	currencies: char({ length: 3 }).array().default(["USD"]).notNull(),
-	defaultCurrency: char("default_currency", { length: 3 }).default('USD').notNull(),
-	seoDefaults: jsonb("seo_defaults").default({}).notNull(),
-	publishedAt: timestamp("published_at", { withTimezone: true, mode: 'string' }),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-}, (table) => [
-	index("sites_workspace_id_idx").using("btree", table.workspaceId.asc().nullsLast().op("uuid_ops")),
-	foreignKey({
-			columns: [table.workspaceId],
-			foreignColumns: [workspaces.id],
-			name: "sites_workspace_id_fkey"
-		}).onDelete("cascade"),
-	foreignKey({
-			columns: [table.brandKitId],
-			foreignColumns: [brandKits.id],
-			name: "sites_brand_kit_id_fkey"
-		}).onDelete("set null"),
-	unique("sites_subdomain_key").on(table.subdomain),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
-]);
-
 export const domains = pgTable("domains", {
 	id: uuid().defaultRandom().primaryKey().notNull(),
 	workspaceId: uuid("workspace_id").notNull(),
@@ -338,6 +302,43 @@ export const domains = pgTable("domains", {
 			name: "domains_site_id_fkey"
 		}).onDelete("cascade"),
 	unique("domains_hostname_key").on(table.hostname),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+]);
+
+export const sites = pgTable("sites", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	workspaceId: uuid("workspace_id").notNull(),
+	brandKitId: uuid("brand_kit_id"),
+	name: text().notNull(),
+	// TODO: failed to parse database type 'citext'
+	subdomain: citext("subdomain").notNull(),
+	status: siteStatusInApp().default('draft').notNull(),
+	templateKey: text("template_key"),
+	theme: jsonb().default({}).notNull(),
+	settings: jsonb().default({}).notNull(),
+	locales: text().array().default(["en"]).notNull(),
+	defaultLocale: text("default_locale").default('en').notNull(),
+	currencies: char({ length: 3 }).array().default(["USD"]).notNull(),
+	defaultCurrency: char("default_currency", { length: 3 }).default('USD').notNull(),
+	seoDefaults: jsonb("seo_defaults").default({}).notNull(),
+	publishedAt: timestamp("published_at", { withTimezone: true, mode: 'string' }),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	draftTheme: jsonb("draft_theme").default({}).notNull(),
+}, (table) => [
+	index("sites_workspace_id_idx").using("btree", table.workspaceId.asc().nullsLast().op("uuid_ops")),
+	foreignKey({
+			columns: [table.workspaceId],
+			foreignColumns: [workspaces.id],
+			name: "sites_workspace_id_fkey"
+		}).onDelete("cascade"),
+	foreignKey({
+			columns: [table.brandKitId],
+			foreignColumns: [brandKits.id],
+			name: "sites_brand_kit_id_fkey"
+		}).onDelete("set null"),
+	unique("sites_subdomain_key").on(table.subdomain),
 	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
 	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
 ]);
@@ -728,52 +729,6 @@ export const pageVersions = pgTable("page_versions", {
 	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
 ]);
 
-export const navigationMenus = pgTable("navigation_menus", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	workspaceId: uuid("workspace_id").notNull(),
-	siteId: uuid("site_id").notNull(),
-	key: text().notNull(),
-	locale: text().default('en').notNull(),
-	items: jsonb().default([]).notNull(),
-}, (table) => [
-	foreignKey({
-			columns: [table.workspaceId],
-			foreignColumns: [workspaces.id],
-			name: "navigation_menus_workspace_id_fkey"
-		}).onDelete("cascade"),
-	foreignKey({
-			columns: [table.siteId],
-			foreignColumns: [sites.id],
-			name: "navigation_menus_site_id_fkey"
-		}).onDelete("cascade"),
-	unique("navigation_menus_site_id_key_locale_key").on(table.siteId, table.key, table.locale),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
-]);
-
-export const forms = pgTable("forms", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	workspaceId: uuid("workspace_id").notNull(),
-	siteId: uuid("site_id").notNull(),
-	name: text().notNull(),
-	fields: jsonb().default([]).notNull(),
-	createsLead: boolean("creates_lead").default(true).notNull(),
-	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
-}, (table) => [
-	foreignKey({
-			columns: [table.workspaceId],
-			foreignColumns: [workspaces.id],
-			name: "forms_workspace_id_fkey"
-		}).onDelete("cascade"),
-	foreignKey({
-			columns: [table.siteId],
-			foreignColumns: [sites.id],
-			name: "forms_site_id_fkey"
-		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
-]);
-
 export const crmActivities = pgTable("crm_activities", {
 	id: uuid().defaultRandom().primaryKey().notNull(),
 	workspaceId: uuid("workspace_id").notNull(),
@@ -870,6 +825,55 @@ export const products = pgTable("products", {
 	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'catalog.write'::text)`  }),
 	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
 	check("products_kind_check", sql`kind = ANY (ARRAY['physical'::text, 'digital'::text, 'service'::text])`),
+]);
+
+export const navigationMenus = pgTable("navigation_menus", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	workspaceId: uuid("workspace_id").notNull(),
+	siteId: uuid("site_id").notNull(),
+	key: text().notNull(),
+	locale: text().default('en').notNull(),
+	items: jsonb().default([]).notNull(),
+	draftItems: jsonb("draft_items").default([]).notNull(),
+}, (table) => [
+	foreignKey({
+			columns: [table.workspaceId],
+			foreignColumns: [workspaces.id],
+			name: "navigation_menus_workspace_id_fkey"
+		}).onDelete("cascade"),
+	foreignKey({
+			columns: [table.siteId],
+			foreignColumns: [sites.id],
+			name: "navigation_menus_site_id_fkey"
+		}).onDelete("cascade"),
+	unique("navigation_menus_site_id_key_locale_key").on(table.siteId, table.key, table.locale),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+]);
+
+export const forms = pgTable("forms", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	workspaceId: uuid("workspace_id").notNull(),
+	siteId: uuid("site_id").notNull(),
+	name: text().notNull(),
+	fields: jsonb().default([]).notNull(),
+	createsLead: boolean("creates_lead").default(true).notNull(),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	key: text(),
+}, (table) => [
+	uniqueIndex("forms_site_key").using("btree", table.siteId.asc().nullsLast().op("text_ops"), table.key.asc().nullsLast().op("text_ops")).where(sql`(key IS NOT NULL)`),
+	foreignKey({
+			columns: [table.workspaceId],
+			foreignColumns: [workspaces.id],
+			name: "forms_workspace_id_fkey"
+		}).onDelete("cascade"),
+	foreignKey({
+			columns: [table.siteId],
+			foreignColumns: [sites.id],
+			name: "forms_site_id_fkey"
+		}).onDelete("cascade"),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
 ]);
 
 export const productVariants = pgTable("product_variants", {
@@ -1947,6 +1951,39 @@ export const aiGenerations = pgTable("ai_generations", {
 	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'catalog.write'::text)`  }),
 	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
 	check("ai_generations_status_check", sql`status = ANY (ARRAY['pending'::text, 'completed'::text, 'failed'::text])`),
+]);
+
+export const jobs = pgTable("jobs", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	workspaceId: uuid("workspace_id").notNull(),
+	kind: text().notNull(),
+	status: text().default('queued').notNull(),
+	input: jsonb().default({}).notNull(),
+	state: jsonb().default({}).notNull(),
+	progress: jsonb().default([]).notNull(),
+	result: jsonb(),
+	error: text(),
+	attempts: integer().default(0).notNull(),
+	heartbeatAt: timestamp("heartbeat_at", { withTimezone: true, mode: 'string' }),
+	createdBy: uuid("created_by"),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	finishedAt: timestamp("finished_at", { withTimezone: true, mode: 'string' }),
+}, (table) => [
+	index("jobs_workspace_id_created_at_idx").using("btree", table.workspaceId.asc().nullsLast().op("timestamptz_ops"), table.createdAt.desc().nullsFirst().op("timestamptz_ops")),
+	foreignKey({
+			columns: [table.workspaceId],
+			foreignColumns: [workspaces.id],
+			name: "jobs_workspace_id_fkey"
+		}).onDelete("cascade"),
+	foreignKey({
+			columns: [table.createdBy],
+			foreignColumns: [users.id],
+			name: "jobs_created_by_fkey"
+		}),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	check("jobs_kind_check", sql`kind = 'site.generate'::text`),
+	check("jobs_status_check", sql`status = ANY (ARRAY['queued'::text, 'running'::text, 'completed'::text, 'failed'::text])`),
 ]);
 
 export const exchangeRates = pgTable("exchange_rates", {

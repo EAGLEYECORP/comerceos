@@ -1,7 +1,7 @@
 import type { NextConfig } from 'next';
 
 const config: NextConfig = {
-  transpilePackages: ['@commerceos/ui', '@commerceos/auth', '@commerceos/db', '@commerceos/ai', '@commerceos/commerce', '@commerceos/blocks'],
+  transpilePackages: ['@commerceos/ui', '@commerceos/auth', '@commerceos/db', '@commerceos/ai', '@commerceos/commerce', '@commerceos/blocks', '@commerceos/generator'],
   serverExternalPackages: ['sharp'],
   experimental: { serverActions: { bodySizeLimit: '25mb' } }, // product image uploads
   poweredByHeader: false,

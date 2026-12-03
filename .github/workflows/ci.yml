@@ -91,6 +91,9 @@ jobs:
           npx --yes wait-on@8.0.4 -t 60000 http://localhost:3000/login http://localhost:3001/robots.txt
           pnpm --filter @commerceos/dashboard e2e
           E2E_STORE_URL_TEMPLATE='http://{sub}.localhost:3001' pnpm --filter @commerceos/dashboard e2e:website
+          # Website generator: runs its own dashboard (port 3200) and a mock Anthropic API,
+          # kills the dashboard mid-generation and checks the job resumes.
+          E2E_STORE_URL_TEMPLATE='http://{sub}.localhost:3001' pnpm --filter @commerceos/dashboard e2e:launch
       - uses: actions/upload-artifact@v4
         if: always()
         with:

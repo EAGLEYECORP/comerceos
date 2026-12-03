@@ -60,7 +60,9 @@ async function signUp(page, u, next) {
   await page.fill('#slug', slug);
   await page.selectOption('#country', 'FR');
   await page.click('button:has-text("Create workspace")');
-  await page.waitForURL(`**/w/${slug}`);
+  await page.waitForURL(`**/w/${slug}/launch`); // new workspaces start in the website generator
+  await page.waitForSelector('text=Let’s create your website');
+  await page.goto(`${B}/w/${slug}`);
   await page.waitForSelector('text=Set up your business');
   assert.match(await page.locator('aside').textContent(), /100 AI credits/);
   await page.screenshot({ path: `${OUT}/01-home.png` });
