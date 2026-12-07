@@ -13,7 +13,9 @@
     "e2e": "node e2e/smoke.cjs",
     "e2e:website": "node e2e/website.cjs",
     "e2e:launch": "node e2e/launch.cjs",
-    "mock:anthropic": "node e2e/mock-anthropic.cjs"
+    "mock:anthropic": "node e2e/mock-anthropic.cjs",
+    "e2e:checkout": "node e2e/checkout.cjs",
+    "mock:stripe": "node e2e/mock-stripe.cjs"
   },
   "dependencies": {
     "@commerceos/ai": "workspace:*",

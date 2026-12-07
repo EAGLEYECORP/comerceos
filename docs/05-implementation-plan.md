@@ -104,6 +104,13 @@ These have external lead times, so start them on day 1 even though the features 
 6. **Shipping & tax settings** UIs. Discounts CRUD.
 7. **Abandoned cart email** (single, 1 h after last update, if email captured).
 
+> **Status: done**, verified end to end (`e2e/checkout.cjs`, in CI, against a mock Stripe API): a merchant sets up bank transfer, a shipping zone, VAT and a discount code; a shopper buys 2 items with the code by bank transfer (€49.90 incl. €8.32 VAT, priced on the server); the merchant marks it paid and fulfils it with tracking that shows on the customer's order page; the merchant connects Stripe; a second shopper pays the last unit by card (webhook → order placed, stock committed) while a third shopper's cart shows it sold out and checkout refuses. `supabase/tests/concurrency.sh` races 20 parallel buyers for 1 unit: exactly one wins (oversell-safe by a conditional `UPDATE … where on_hand - reserved >= qty`). Deviations:
+> - **Pricing lives in SQL** (`app.price_cart`), not `packages/commerce`: the same function prices the cart page, the checkout and the order, so the browser can never set a price. Covered by `supabase/tests/009_checkout.sql` (discount allocation, product-scoped and free-shipping codes, min subtotal, expiry, zones/weight/subtotal rates, inclusive VAT, stock).
+> - **Manual payment methods added** (bank transfer, cash on delivery, pay at pickup): stores can sell on day one without a Stripe account. Orders are placed at once with stock held; stock leaves the shelf when marked paid or fulfilled.
+> - **Stripe**: Standard accounts with **direct charges** (no platform fee yet) and a dependency-free REST client (`@commerceos/commerce/stripe`). Unpaid card checkouts expire after 35 min and give stock back lazily (no cron). Webhooks: `/api/webhooks/stripe` (signature, `webhook_events` dedupe, ignores sessions CommerceOS didn't create).
+> - **Cart** is a DB row behind an httpOnly cookie (no Redis); cart page instead of a drawer.
+> - **Not yet:** confirmation and abandoned-cart emails (no email provider configured; the order page says "bookmark this page"), refunds, manual orders, realtime toast, saved views → Sprint 6. Store cache refreshes immediately when an order sells something out; otherwise stock shown on cached pages can lag up to 60 s (checkout always re-checks).
+
 **DoD:** end-to-end Playwright test: shopper buys 2 items with a discount on a test card → order `paid`, inventory decremented, customer created, confirmation email sent (Resend test mode), merchant sees a realtime toast. Concurrent purchase of the last unit oversells 0 times in 100 runs.
 
 ## Sprint 6 (W11–12): Invoicing, quotes, fulfillment & tracking, client portal

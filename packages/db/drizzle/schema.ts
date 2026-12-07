@@ -47,8 +47,8 @@ export const assets = pgTable("assets", {
 			foreignColumns: [workspaces.id],
 			name: "assets_workspace_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const pages = pgTable("pages", {
@@ -84,8 +84,8 @@ export const pages = pgTable("pages", {
 			name: "pages_updated_by_fkey"
 		}),
 	unique("pages_site_id_locale_path_key").on(table.siteId, table.path, table.locale),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const agencies = pgTable("agencies", {
@@ -154,9 +154,9 @@ export const workspaces = pgTable("workspaces", {
 			name: "workspaces_created_by_fkey"
 		}),
 	unique("workspaces_slug_key").on(table.slug),
-	pgPolicy("ws_insert", { as: "permissive", for: "insert", to: ["authenticated"], withCheck: sql`(created_by = auth.uid())`  }),
+	pgPolicy("ws_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.is_member(id)` }),
 	pgPolicy("ws_update", { as: "permissive", for: "update", to: ["authenticated"] }),
-	pgPolicy("ws_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("ws_insert", { as: "permissive", for: "insert", to: ["authenticated"] }),
 	check("workspaces_business_type_check", sql`business_type = ANY (ARRAY['ecommerce'::text, 'services'::text, 'hybrid'::text])`),
 ]);
 
@@ -205,8 +205,8 @@ export const roles = pgTable("roles", {
 			name: "roles_workspace_id_fkey"
 		}).onDelete("cascade"),
 	unique("roles_workspace_id_key_key").on(table.workspaceId, table.key),
-	pgPolicy("roles_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`((workspace_id IS NOT NULL) AND app.has_permission(workspace_id, 'team.write'::text))`, withCheck: sql`((workspace_id IS NOT NULL) AND app.has_permission(workspace_id, 'team.write'::text))`  }),
-	pgPolicy("roles_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("roles_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`((workspace_id IS NULL) OR app.is_member(workspace_id))` }),
+	pgPolicy("roles_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const notifications = pgTable("notifications", {
@@ -231,8 +231,8 @@ export const notifications = pgTable("notifications", {
 			foreignColumns: [users.id],
 			name: "notifications_user_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("notif_mark", { as: "permissive", for: "update", to: ["authenticated"], using: sql`(app.is_member(workspace_id) AND ((user_id IS NULL) OR (user_id = auth.uid())))` }),
-	pgPolicy("notif_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("notif_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`(app.is_member(workspace_id) AND ((user_id IS NULL) OR (user_id = auth.uid())))` }),
+	pgPolicy("notif_mark", { as: "permissive", for: "update", to: ["authenticated"] }),
 ]);
 
 export const webhookEvents = pgTable("webhook_events", {
@@ -274,8 +274,8 @@ export const connections = pgTable("connections", {
 			name: "connections_workspace_id_fkey"
 		}).onDelete("cascade"),
 	unique("connections_workspace_id_provider_external_id_key").on(table.workspaceId, table.provider, table.externalId),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'settings.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'settings.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'settings.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const domains = pgTable("domains", {
@@ -302,8 +302,8 @@ export const domains = pgTable("domains", {
 			name: "domains_site_id_fkey"
 		}).onDelete("cascade"),
 	unique("domains_hostname_key").on(table.hostname),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const sites = pgTable("sites", {
@@ -339,8 +339,8 @@ export const sites = pgTable("sites", {
 			name: "sites_brand_kit_id_fkey"
 		}).onDelete("set null"),
 	unique("sites_subdomain_key").on(table.subdomain),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const customers = pgTable("customers", {
@@ -373,8 +373,8 @@ export const customers = pgTable("customers", {
 	deletedAt: timestamp("deleted_at", { withTimezone: true, mode: 'string' }),
 }, (table) => [
 	index("customers_search_idx").using("gin", table.search.asc().nullsLast().op("tsvector_ops")),
-	index("customers_workspace_id_stage_idx").using("btree", table.workspaceId.asc().nullsLast().op("uuid_ops"), table.stage.asc().nullsLast().op("uuid_ops")),
-	uniqueIndex("customers_ws_email").using("btree", table.workspaceId.asc().nullsLast().op("citext_ops"), table.email.asc().nullsLast().op("uuid_ops")).where(sql`((email IS NOT NULL) AND (deleted_at IS NULL))`),
+	index("customers_workspace_id_stage_idx").using("btree", table.workspaceId.asc().nullsLast().op("uuid_ops"), table.stage.asc().nullsLast().op("enum_ops")),
+	uniqueIndex("customers_ws_email").using("btree", table.workspaceId.asc().nullsLast().op("citext_ops"), table.email.asc().nullsLast().op("citext_ops")).where(sql`((email IS NOT NULL) AND (deleted_at IS NULL))`),
 	foreignKey({
 			columns: [table.workspaceId],
 			foreignColumns: [workspaces.id],
@@ -385,9 +385,9 @@ export const customers = pgTable("customers", {
 			foreignColumns: [users.id],
 			name: "customers_auth_user_id_fkey"
 		}).onDelete("set null"),
-	pgPolicy("portal_self", { as: "permissive", for: "select", to: ["authenticated"], using: sql`(auth_user_id = auth.uid())` }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'customers.read'::text)` }),
 	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("portal_self", { as: "permissive", for: "select", to: ["authenticated"] }),
 ]);
 
 export const customerAddresses = pgTable("customer_addresses", {
@@ -416,8 +416,8 @@ export const customerAddresses = pgTable("customer_addresses", {
 			foreignColumns: [customers.id],
 			name: "customer_addresses_customer_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'customers.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'customers.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'customers.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const orders = pgTable("orders", {
@@ -461,10 +461,16 @@ export const orders = pgTable("orders", {
 	cancelledAt: timestamp("cancelled_at", { withTimezone: true, mode: 'string' }),
 	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	checkoutState: text("checkout_state").default('placed').notNull(),
+	paymentMethod: text("payment_method"),
+	expiresAt: timestamp("expires_at", { withTimezone: true, mode: 'string' }),
+	cartId: uuid("cart_id"),
 }, (table) => [
+	index("orders_awaiting").using("btree", table.expiresAt.asc().nullsLast().op("timestamptz_ops")).where(sql`(checkout_state = 'awaiting_payment'::text)`),
 	index("orders_customer_id_idx").using("btree", table.customerId.asc().nullsLast().op("uuid_ops")),
-	index("orders_workspace_id_financial_status_fulfillment_status_idx").using("btree", table.workspaceId.asc().nullsLast().op("uuid_ops"), table.financialStatus.asc().nullsLast().op("enum_ops"), table.fulfillmentStatus.asc().nullsLast().op("uuid_ops")),
-	index("orders_workspace_id_placed_at_idx").using("btree", table.workspaceId.asc().nullsLast().op("timestamptz_ops"), table.placedAt.desc().nullsFirst().op("timestamptz_ops")),
+	index("orders_placed").using("btree", table.workspaceId.asc().nullsLast().op("uuid_ops"), table.placedAt.desc().nullsFirst().op("uuid_ops")).where(sql`(checkout_state = 'placed'::text)`),
+	index("orders_workspace_id_financial_status_fulfillment_status_idx").using("btree", table.workspaceId.asc().nullsLast().op("enum_ops"), table.financialStatus.asc().nullsLast().op("uuid_ops"), table.fulfillmentStatus.asc().nullsLast().op("enum_ops")),
+	index("orders_workspace_id_placed_at_idx").using("btree", table.workspaceId.asc().nullsLast().op("timestamptz_ops"), table.placedAt.desc().nullsFirst().op("uuid_ops")),
 	foreignKey({
 			columns: [table.workspaceId],
 			foreignColumns: [workspaces.id],
@@ -485,11 +491,17 @@ export const orders = pgTable("orders", {
 			foreignColumns: [quotes.id],
 			name: "orders_quote_fk"
 		}).onDelete("set null"),
+	foreignKey({
+			columns: [table.cartId],
+			foreignColumns: [carts.id],
+			name: "orders_cart_id_fkey"
+		}).onDelete("set null"),
 	unique("orders_workspace_id_number_key").on(table.workspaceId, table.number),
 	unique("orders_public_token_key").on(table.publicToken),
-	pgPolicy("portal_orders", { as: "permissive", for: "select", to: ["authenticated"], using: sql`(customer_id IN ( SELECT app.portal_customer_ids() AS portal_customer_ids))` }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'orders.read'::text)` }),
 	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("portal_orders", { as: "permissive", for: "select", to: ["authenticated"] }),
+	check("orders_checkout_state_check", sql`checkout_state = ANY (ARRAY['awaiting_payment'::text, 'placed'::text, 'expired'::text])`),
 ]);
 
 export const importJobs = pgTable("import_jobs", {
@@ -519,8 +531,8 @@ export const importJobs = pgTable("import_jobs", {
 			foreignColumns: [users.id],
 			name: "import_jobs_created_by_fkey"
 		}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'catalog.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const segments = pgTable("segments", {
@@ -536,8 +548,8 @@ export const segments = pgTable("segments", {
 			foreignColumns: [workspaces.id],
 			name: "segments_workspace_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'marketing.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'marketing.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'marketing.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const campaigns = pgTable("campaigns", {
@@ -565,8 +577,8 @@ export const campaigns = pgTable("campaigns", {
 			foreignColumns: [segments.id],
 			name: "campaigns_segment_id_fkey"
 		}).onDelete("set null"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'marketing.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'marketing.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'marketing.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const automations = pgTable("automations", {
@@ -584,8 +596,8 @@ export const automations = pgTable("automations", {
 			foreignColumns: [workspaces.id],
 			name: "automations_workspace_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'marketing.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'marketing.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'marketing.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const seoAudits = pgTable("seo_audits", {
@@ -610,8 +622,8 @@ export const seoAudits = pgTable("seo_audits", {
 			foreignColumns: [sites.id],
 			name: "seo_audits_site_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'seo.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'seo.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'seo.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const refunds = pgTable("refunds", {
@@ -647,8 +659,8 @@ export const refunds = pgTable("refunds", {
 			foreignColumns: [users.id],
 			name: "refunds_created_by_fkey"
 		}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'orders.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'orders.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'orders.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const collections = pgTable("collections", {
@@ -674,8 +686,8 @@ export const collections = pgTable("collections", {
 			name: "collections_image_asset_id_fkey"
 		}).onDelete("set null"),
 	unique("collections_workspace_id_handle_key").on(table.workspaceId, table.handle),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'catalog.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const brandKits = pgTable("brand_kits", {
@@ -695,8 +707,8 @@ export const brandKits = pgTable("brand_kits", {
 			foreignColumns: [workspaces.id],
 			name: "brand_kits_workspace_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const pageVersions = pgTable("page_versions", {
@@ -725,8 +737,8 @@ export const pageVersions = pgTable("page_versions", {
 			foreignColumns: [users.id],
 			name: "page_versions_created_by_fkey"
 		}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const crmActivities = pgTable("crm_activities", {
@@ -757,8 +769,8 @@ export const crmActivities = pgTable("crm_activities", {
 			foreignColumns: [users.id],
 			name: "crm_activities_actor_user_id_fkey"
 		}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'customers.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'customers.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'customers.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const formSubmissions = pgTable("form_submissions", {
@@ -784,8 +796,8 @@ export const formSubmissions = pgTable("form_submissions", {
 			foreignColumns: [customers.id],
 			name: "form_submissions_customer_id_fkey"
 		}).onDelete("set null"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'customers.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'customers.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'customers.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const products = pgTable("products", {
@@ -815,15 +827,15 @@ export const products = pgTable("products", {
 	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 }, (table) => [
 	index("products_search_idx").using("gin", table.search.asc().nullsLast().op("tsvector_ops")),
-	index("products_workspace_id_status_updated_at_idx").using("btree", table.workspaceId.asc().nullsLast().op("timestamptz_ops"), table.status.asc().nullsLast().op("uuid_ops"), table.updatedAt.desc().nullsFirst().op("timestamptz_ops")),
+	index("products_workspace_id_status_updated_at_idx").using("btree", table.workspaceId.asc().nullsLast().op("enum_ops"), table.status.asc().nullsLast().op("timestamptz_ops"), table.updatedAt.desc().nullsFirst().op("timestamptz_ops")),
 	foreignKey({
 			columns: [table.workspaceId],
 			foreignColumns: [workspaces.id],
 			name: "products_workspace_id_fkey"
 		}).onDelete("cascade"),
 	unique("products_workspace_id_handle_key").on(table.workspaceId, table.handle),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'catalog.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 	check("products_kind_check", sql`kind = ANY (ARRAY['physical'::text, 'digital'::text, 'service'::text])`),
 ]);
 
@@ -847,8 +859,8 @@ export const navigationMenus = pgTable("navigation_menus", {
 			name: "navigation_menus_site_id_fkey"
 		}).onDelete("cascade"),
 	unique("navigation_menus_site_id_key_locale_key").on(table.siteId, table.key, table.locale),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const forms = pgTable("forms", {
@@ -872,8 +884,8 @@ export const forms = pgTable("forms", {
 			foreignColumns: [sites.id],
 			name: "forms_site_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const productVariants = pgTable("product_variants", {
@@ -917,8 +929,8 @@ export const productVariants = pgTable("product_variants", {
 			foreignColumns: [assets.id],
 			name: "product_variants_image_asset_id_fkey"
 		}).onDelete("set null"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'catalog.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 	check("product_variants_price_check", sql`price >= 0`),
 ]);
 
@@ -934,8 +946,8 @@ export const inventoryLocations = pgTable("inventory_locations", {
 			foreignColumns: [workspaces.id],
 			name: "inventory_locations_workspace_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'catalog.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const inventoryMovements = pgTable("inventory_movements", {
@@ -971,8 +983,8 @@ export const inventoryMovements = pgTable("inventory_movements", {
 			foreignColumns: [users.id],
 			name: "inventory_movements_actor_user_id_fkey"
 		}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'catalog.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const importRows = pgTable("import_rows", {
@@ -1002,8 +1014,8 @@ export const importRows = pgTable("import_rows", {
 			foreignColumns: [products.id],
 			name: "import_rows_product_id_fkey"
 		}).onDelete("set null"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'catalog.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const taxRates = pgTable("tax_rates", {
@@ -1022,8 +1034,8 @@ export const taxRates = pgTable("tax_rates", {
 			foreignColumns: [workspaces.id],
 			name: "tax_rates_workspace_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'settings.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'settings.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'settings.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const shippingZones = pgTable("shipping_zones", {
@@ -1037,8 +1049,8 @@ export const shippingZones = pgTable("shipping_zones", {
 			foreignColumns: [workspaces.id],
 			name: "shipping_zones_workspace_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'settings.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'settings.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'settings.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const shippingRates = pgTable("shipping_rates", {
@@ -1067,8 +1079,8 @@ export const shippingRates = pgTable("shipping_rates", {
 			foreignColumns: [shippingZones.id],
 			name: "shipping_rates_zone_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'settings.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'settings.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'settings.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const discounts = pgTable("discounts", {
@@ -1096,8 +1108,8 @@ export const discounts = pgTable("discounts", {
 			name: "discounts_workspace_id_fkey"
 		}).onDelete("cascade"),
 	unique("discounts_workspace_id_code_key").on(table.workspaceId, table.code),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'marketing.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'marketing.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'marketing.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const carts = pgTable("carts", {
@@ -1132,57 +1144,8 @@ export const carts = pgTable("carts", {
 			foreignColumns: [customers.id],
 			name: "carts_customer_id_fkey"
 		}).onDelete("set null"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'orders.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'orders.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
-]);
-
-export const orderItems = pgTable("order_items", {
-	id: uuid().defaultRandom().primaryKey().notNull(),
-	workspaceId: uuid("workspace_id").notNull(),
-	orderId: uuid("order_id").notNull(),
-	productId: uuid("product_id"),
-	variantId: uuid("variant_id"),
-	title: text().notNull(),
-	variantTitle: text("variant_title"),
-	sku: text(),
-	quantity: integer().notNull(),
-	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
-	unitPrice: bigint("unit_price", { mode: "number" }).notNull(),
-	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
-	discountTotal: bigint("discount_total", { mode: "number" }).default(0).notNull(),
-	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
-	taxTotal: bigint("tax_total", { mode: "number" }).default(0).notNull(),
-	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
-	total: bigint({ mode: "number" }).notNull(),
-	fulfilledQty: integer("fulfilled_qty").default(0).notNull(),
-}, (table) => [
-	index("order_items_order_id_idx").using("btree", table.orderId.asc().nullsLast().op("uuid_ops")),
-	foreignKey({
-			columns: [table.workspaceId],
-			foreignColumns: [workspaces.id],
-			name: "order_items_workspace_id_fkey"
-		}).onDelete("cascade"),
-	foreignKey({
-			columns: [table.orderId],
-			foreignColumns: [orders.id],
-			name: "order_items_order_id_fkey"
-		}).onDelete("cascade"),
-	foreignKey({
-			columns: [table.productId],
-			foreignColumns: [products.id],
-			name: "order_items_product_id_fkey"
-		}).onDelete("set null"),
-	foreignKey({
-			columns: [table.variantId],
-			foreignColumns: [productVariants.id],
-			name: "order_items_variant_id_fkey"
-		}).onDelete("set null"),
-	pgPolicy("portal_items", { as: "permissive", for: "select", to: ["authenticated"], using: sql`(order_id IN ( SELECT orders.id
-   FROM orders
-  WHERE (orders.customer_id IN ( SELECT app.portal_customer_ids() AS portal_customer_ids))))` }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'orders.read'::text)` }),
 	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
-	check("order_items_quantity_check", sql`quantity > 0`),
 ]);
 
 export const payments = pgTable("payments", {
@@ -1218,8 +1181,8 @@ export const payments = pgTable("payments", {
 			name: "payments_invoice_fk"
 		}).onDelete("set null"),
 	unique("payments_gateway_gateway_ref_key").on(table.gateway, table.gatewayRef),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'orders.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'orders.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'orders.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const fulfillments = pgTable("fulfillments", {
@@ -1255,11 +1218,9 @@ export const fulfillments = pgTable("fulfillments", {
 			foreignColumns: [inventoryLocations.id],
 			name: "fulfillments_location_id_fkey"
 		}),
-	pgPolicy("portal_fulfill", { as: "permissive", for: "select", to: ["authenticated"], using: sql`(order_id IN ( SELECT orders.id
-   FROM orders
-  WHERE (orders.customer_id IN ( SELECT app.portal_customer_ids() AS portal_customer_ids))))` }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'orders.read'::text)` }),
 	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("portal_fulfill", { as: "permissive", for: "select", to: ["authenticated"] }),
 ]);
 
 export const shipmentEvents = pgTable("shipment_events", {
@@ -1284,8 +1245,8 @@ export const shipmentEvents = pgTable("shipment_events", {
 			foreignColumns: [fulfillments.id],
 			name: "shipment_events_fulfillment_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'orders.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'orders.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'orders.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const quotes = pgTable("quotes", {
@@ -1333,9 +1294,9 @@ export const quotes = pgTable("quotes", {
 		}),
 	unique("quotes_workspace_id_number_key").on(table.workspaceId, table.number),
 	unique("quotes_public_token_key").on(table.publicToken),
-	pgPolicy("portal_quotes", { as: "permissive", for: "select", to: ["authenticated"], using: sql`((customer_id IN ( SELECT app.portal_customer_ids() AS portal_customer_ids)) AND (status <> 'draft'::app.quote_status))` }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'invoices.read'::text)` }),
 	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("portal_quotes", { as: "permissive", for: "select", to: ["authenticated"] }),
 ]);
 
 export const invoices = pgTable("invoices", {
@@ -1382,7 +1343,7 @@ export const invoices = pgTable("invoices", {
 	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 }, (table) => [
 	index("invoices_customer_id_idx").using("btree", table.customerId.asc().nullsLast().op("uuid_ops")),
-	index("invoices_workspace_id_status_due_date_idx").using("btree", table.workspaceId.asc().nullsLast().op("date_ops"), table.status.asc().nullsLast().op("date_ops"), table.dueDate.asc().nullsLast().op("uuid_ops")),
+	index("invoices_workspace_id_status_due_date_idx").using("btree", table.workspaceId.asc().nullsLast().op("date_ops"), table.status.asc().nullsLast().op("date_ops"), table.dueDate.asc().nullsLast().op("date_ops")),
 	foreignKey({
 			columns: [table.workspaceId],
 			foreignColumns: [workspaces.id],
@@ -1415,9 +1376,9 @@ export const invoices = pgTable("invoices", {
 		}),
 	unique("invoices_workspace_id_number_key").on(table.workspaceId, table.number),
 	unique("invoices_public_token_key").on(table.publicToken),
-	pgPolicy("portal_invoices", { as: "permissive", for: "select", to: ["authenticated"], using: sql`((customer_id IN ( SELECT app.portal_customer_ids() AS portal_customer_ids)) AND (status <> 'draft'::app.invoice_status))` }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'invoices.read'::text)` }),
 	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("portal_invoices", { as: "permissive", for: "select", to: ["authenticated"] }),
 	check("invoices_kind_check", sql`kind = ANY (ARRAY['invoice'::text, 'credit_note'::text, 'deposit'::text])`),
 ]);
 
@@ -1472,13 +1433,9 @@ export const documentItems = pgTable("document_items", {
 			foreignColumns: [taxRates.id],
 			name: "document_items_tax_rate_id_fkey"
 		}),
-	pgPolicy("portal_doc_items", { as: "permissive", for: "select", to: ["authenticated"], using: sql`((invoice_id IN ( SELECT invoices.id
-   FROM invoices
-  WHERE ((invoices.customer_id IN ( SELECT app.portal_customer_ids() AS portal_customer_ids)) AND (invoices.status <> 'draft'::app.invoice_status)))) OR (quote_id IN ( SELECT quotes.id
-   FROM quotes
-  WHERE ((quotes.customer_id IN ( SELECT app.portal_customer_ids() AS portal_customer_ids)) AND (quotes.status <> 'draft'::app.quote_status)))))` }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'invoices.read'::text)` }),
 	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("portal_doc_items", { as: "permissive", for: "select", to: ["authenticated"] }),
 	check("document_items_check", sql`(quote_id IS NULL) <> (invoice_id IS NULL)`),
 ]);
 
@@ -1498,7 +1455,7 @@ export const messageLogs = pgTable("message_logs", {
 	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 }, (table) => [
 	index("message_logs_entity_type_entity_id_idx").using("btree", table.entityType.asc().nullsLast().op("text_ops"), table.entityId.asc().nullsLast().op("uuid_ops")),
-	index("message_logs_workspace_id_created_at_idx").using("btree", table.workspaceId.asc().nullsLast().op("timestamptz_ops"), table.createdAt.desc().nullsFirst().op("timestamptz_ops")),
+	index("message_logs_workspace_id_created_at_idx").using("btree", table.workspaceId.asc().nullsLast().op("uuid_ops"), table.createdAt.desc().nullsFirst().op("uuid_ops")),
 	foreignKey({
 			columns: [table.workspaceId],
 			foreignColumns: [workspaces.id],
@@ -1509,8 +1466,8 @@ export const messageLogs = pgTable("message_logs", {
 			foreignColumns: [customers.id],
 			name: "message_logs_customer_id_fkey"
 		}).onDelete("set null"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'marketing.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'marketing.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'marketing.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const socialAccounts = pgTable("social_accounts", {
@@ -1536,8 +1493,8 @@ export const socialAccounts = pgTable("social_accounts", {
 			name: "social_accounts_connection_id_fkey"
 		}).onDelete("set null"),
 	unique("social_accounts_workspace_id_network_external_id_key").on(table.workspaceId, table.network, table.externalId),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'social.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'social.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'social.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const socialPosts = pgTable("social_posts", {
@@ -1574,8 +1531,8 @@ export const socialPosts = pgTable("social_posts", {
 			foreignColumns: [users.id],
 			name: "social_posts_created_by_fkey"
 		}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'social.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'social.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'social.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const socialPostTargets = pgTable("social_post_targets", {
@@ -1606,8 +1563,8 @@ export const socialPostTargets = pgTable("social_post_targets", {
 			foreignColumns: [socialAccounts.id],
 			name: "social_post_targets_social_account_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'social.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'social.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'social.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const adAccounts = pgTable("ad_accounts", {
@@ -1631,8 +1588,8 @@ export const adAccounts = pgTable("ad_accounts", {
 			name: "ad_accounts_connection_id_fkey"
 		}).onDelete("set null"),
 	unique("ad_accounts_workspace_id_network_external_id_key").on(table.workspaceId, table.network, table.externalId),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'ads.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'ads.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'ads.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const adCampaigns = pgTable("ad_campaigns", {
@@ -1664,8 +1621,8 @@ export const adCampaigns = pgTable("ad_campaigns", {
 			foreignColumns: [adAccounts.id],
 			name: "ad_campaigns_ad_account_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'ads.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'ads.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'ads.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const adCreatives = pgTable("ad_creatives", {
@@ -1704,8 +1661,8 @@ export const adCreatives = pgTable("ad_creatives", {
 			foreignColumns: [aiGenerations.id],
 			name: "ad_creatives_ai_generation_id_fkey"
 		}).onDelete("set null"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'ads.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'ads.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'ads.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const adRecommendations = pgTable("ad_recommendations", {
@@ -1728,8 +1685,8 @@ export const adRecommendations = pgTable("ad_recommendations", {
 			foreignColumns: [adCampaigns.id],
 			name: "ad_recommendations_campaign_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'ads.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'ads.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'ads.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const seoIssues = pgTable("seo_issues", {
@@ -1756,8 +1713,8 @@ export const seoIssues = pgTable("seo_issues", {
 			foreignColumns: [seoAudits.id],
 			name: "seo_issues_audit_id_fkey"
 		}).onDelete("cascade"),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'seo.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'seo.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'seo.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 	check("seo_issues_severity_check", sql`severity = ANY (ARRAY['critical'::text, 'warning'::text, 'info'::text])`),
 ]);
 
@@ -1787,8 +1744,8 @@ export const seoKeywords = pgTable("seo_keywords", {
 			name: "seo_keywords_site_id_fkey"
 		}).onDelete("cascade"),
 	unique("seo_keywords_workspace_id_keyword_locale_country_key").on(table.workspaceId, table.keyword, table.locale, table.country),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'seo.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'seo.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'seo.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const seoBacklinks = pgTable("seo_backlinks", {
@@ -1815,8 +1772,56 @@ export const seoBacklinks = pgTable("seo_backlinks", {
 			name: "seo_backlinks_site_id_fkey"
 		}).onDelete("cascade"),
 	unique("seo_backlinks_site_id_source_url_target_url_key").on(table.siteId, table.sourceUrl, table.targetUrl),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'seo.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'seo.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'seo.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
+]);
+
+export const orderItems = pgTable("order_items", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	workspaceId: uuid("workspace_id").notNull(),
+	orderId: uuid("order_id").notNull(),
+	productId: uuid("product_id"),
+	variantId: uuid("variant_id"),
+	title: text().notNull(),
+	variantTitle: text("variant_title"),
+	sku: text(),
+	quantity: integer().notNull(),
+	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
+	unitPrice: bigint("unit_price", { mode: "number" }).notNull(),
+	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
+	discountTotal: bigint("discount_total", { mode: "number" }).default(0).notNull(),
+	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
+	taxTotal: bigint("tax_total", { mode: "number" }).default(0).notNull(),
+	// You can use { mode: "bigint" } if numbers are exceeding js number limitations
+	total: bigint({ mode: "number" }).notNull(),
+	fulfilledQty: integer("fulfilled_qty").default(0).notNull(),
+	imagePath: text("image_path"),
+}, (table) => [
+	index("order_items_order_id_idx").using("btree", table.orderId.asc().nullsLast().op("uuid_ops")),
+	foreignKey({
+			columns: [table.workspaceId],
+			foreignColumns: [workspaces.id],
+			name: "order_items_workspace_id_fkey"
+		}).onDelete("cascade"),
+	foreignKey({
+			columns: [table.orderId],
+			foreignColumns: [orders.id],
+			name: "order_items_order_id_fkey"
+		}).onDelete("cascade"),
+	foreignKey({
+			columns: [table.productId],
+			foreignColumns: [products.id],
+			name: "order_items_product_id_fkey"
+		}).onDelete("set null"),
+	foreignKey({
+			columns: [table.variantId],
+			foreignColumns: [productVariants.id],
+			name: "order_items_variant_id_fkey"
+		}).onDelete("set null"),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'orders.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
+	pgPolicy("portal_items", { as: "permissive", for: "select", to: ["authenticated"] }),
+	check("order_items_quantity_check", sql`quantity > 0`),
 ]);
 
 export const apiKeys = pgTable("api_keys", {
@@ -1842,8 +1847,8 @@ export const apiKeys = pgTable("api_keys", {
 			name: "api_keys_created_by_fkey"
 		}),
 	unique("api_keys_key_hash_key").on(table.keyHash),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'settings.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'settings.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'settings.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const auditLogs = pgTable("audit_logs", {
@@ -1910,6 +1915,43 @@ export const subscriptions = pgTable("subscriptions", {
 	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'settings.read'::text)` }),
 ]);
 
+export const inventoryReservations = pgTable("inventory_reservations", {
+	id: uuid().defaultRandom().primaryKey().notNull(),
+	workspaceId: uuid("workspace_id").notNull(),
+	orderId: uuid("order_id").notNull(),
+	variantId: uuid("variant_id").notNull(),
+	locationId: uuid("location_id").notNull(),
+	quantity: integer().notNull(),
+	status: text().default('active').notNull(),
+	createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	index("inventory_reservations_order_id_idx").using("btree", table.orderId.asc().nullsLast().op("uuid_ops")),
+	foreignKey({
+			columns: [table.workspaceId],
+			foreignColumns: [workspaces.id],
+			name: "inventory_reservations_workspace_id_fkey"
+		}).onDelete("cascade"),
+	foreignKey({
+			columns: [table.orderId],
+			foreignColumns: [orders.id],
+			name: "inventory_reservations_order_id_fkey"
+		}).onDelete("cascade"),
+	foreignKey({
+			columns: [table.variantId],
+			foreignColumns: [productVariants.id],
+			name: "inventory_reservations_variant_id_fkey"
+		}).onDelete("cascade"),
+	foreignKey({
+			columns: [table.locationId],
+			foreignColumns: [inventoryLocations.id],
+			name: "inventory_reservations_location_id_fkey"
+		}).onDelete("cascade"),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'orders.read'::text)` }),
+	check("inventory_reservations_quantity_check", sql`quantity > 0`),
+	check("inventory_reservations_status_check", sql`status = ANY (ARRAY['active'::text, 'committed'::text, 'released'::text])`),
+]);
+
 export const aiGenerations = pgTable("ai_generations", {
 	id: uuid().defaultRandom().primaryKey().notNull(),
 	workspaceId: uuid("workspace_id").notNull(),
@@ -1935,9 +1977,9 @@ export const aiGenerations = pgTable("ai_generations", {
 	reservedCredits: integer("reserved_credits").default(0).notNull(),
 	status: text().default('completed').notNull(),
 }, (table) => [
-	index("ai_generations_cache").using("btree", table.workspaceId.asc().nullsLast().op("timestamptz_ops"), table.task.asc().nullsLast().op("timestamptz_ops"), table.inputHash.asc().nullsLast().op("uuid_ops"), table.createdAt.desc().nullsFirst().op("text_ops")).where(sql`(status = 'completed'::text)`),
-	index("ai_generations_entity_type_entity_id_idx").using("btree", table.entityType.asc().nullsLast().op("text_ops"), table.entityId.asc().nullsLast().op("text_ops")),
-	index("ai_generations_workspace_id_created_at_idx").using("btree", table.workspaceId.asc().nullsLast().op("uuid_ops"), table.createdAt.desc().nullsFirst().op("uuid_ops")),
+	index("ai_generations_cache").using("btree", table.workspaceId.asc().nullsLast().op("uuid_ops"), table.task.asc().nullsLast().op("text_ops"), table.inputHash.asc().nullsLast().op("timestamptz_ops"), table.createdAt.desc().nullsFirst().op("uuid_ops")).where(sql`(status = 'completed'::text)`),
+	index("ai_generations_entity_type_entity_id_idx").using("btree", table.entityType.asc().nullsLast().op("text_ops"), table.entityId.asc().nullsLast().op("uuid_ops")),
+	index("ai_generations_workspace_id_created_at_idx").using("btree", table.workspaceId.asc().nullsLast().op("uuid_ops"), table.createdAt.desc().nullsFirst().op("timestamptz_ops")),
 	foreignKey({
 			columns: [table.workspaceId],
 			foreignColumns: [workspaces.id],
@@ -1948,8 +1990,8 @@ export const aiGenerations = pgTable("ai_generations", {
 			foreignColumns: [users.id],
 			name: "ai_generations_created_by_fkey"
 		}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'catalog.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 	check("ai_generations_status_check", sql`status = ANY (ARRAY['pending'::text, 'completed'::text, 'failed'::text])`),
 ]);
 
@@ -1980,10 +2022,27 @@ export const jobs = pgTable("jobs", {
 			foreignColumns: [users.id],
 			name: "jobs_created_by_fkey"
 		}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'site.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'site.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 	check("jobs_kind_check", sql`kind = 'site.generate'::text`),
 	check("jobs_status_check", sql`status = ANY (ARRAY['queued'::text, 'running'::text, 'completed'::text, 'failed'::text])`),
+]);
+
+export const paymentSettings = pgTable("payment_settings", {
+	workspaceId: uuid("workspace_id").primaryKey().notNull(),
+	manualMethods: jsonb("manual_methods").default([]).notNull(),
+	stripeAccountId: text("stripe_account_id"),
+	stripeChargesEnabled: boolean("stripe_charges_enabled").default(false).notNull(),
+	stripeDetailsSubmitted: boolean("stripe_details_submitted").default(false).notNull(),
+	updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
+}, (table) => [
+	foreignKey({
+			columns: [table.workspaceId],
+			foreignColumns: [workspaces.id],
+			name: "payment_settings_workspace_id_fkey"
+		}).onDelete("cascade"),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'orders.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const exchangeRates = pgTable("exchange_rates", {
@@ -2018,8 +2077,8 @@ export const collectionProducts = pgTable("collection_products", {
 			name: "collection_products_workspace_id_fkey"
 		}).onDelete("cascade"),
 	primaryKey({ columns: [table.collectionId, table.productId], name: "collection_products_pkey"}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'catalog.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const productMedia = pgTable("product_media", {
@@ -2044,8 +2103,8 @@ export const productMedia = pgTable("product_media", {
 			name: "product_media_workspace_id_fkey"
 		}).onDelete("cascade"),
 	primaryKey({ columns: [table.productId, table.assetId], name: "product_media_pkey"}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'catalog.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const workspaceMembers = pgTable("workspace_members", {
@@ -2077,8 +2136,8 @@ export const workspaceMembers = pgTable("workspace_members", {
 			name: "workspace_members_invited_by_fkey"
 		}),
 	primaryKey({ columns: [table.workspaceId, table.userId], name: "workspace_members_pkey"}),
-	pgPolicy("wm_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'team.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'team.write'::text)`  }),
-	pgPolicy("wm_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("wm_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.is_member(workspace_id)` }),
+	pgPolicy("wm_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const numberSequences = pgTable("number_sequences", {
@@ -2095,8 +2154,8 @@ export const numberSequences = pgTable("number_sequences", {
 			name: "number_sequences_workspace_id_fkey"
 		}).onDelete("cascade"),
 	primaryKey({ columns: [table.workspaceId, table.kind], name: "number_sequences_pkey"}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'invoices.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'invoices.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'invoices.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const seoRankings = pgTable("seo_rankings", {
@@ -2117,8 +2176,8 @@ export const seoRankings = pgTable("seo_rankings", {
 			name: "seo_rankings_workspace_id_fkey"
 		}).onDelete("cascade"),
 	primaryKey({ columns: [table.keywordId, table.date], name: "seo_rankings_pkey"}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'seo.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'seo.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'seo.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const metricsDaily = pgTable("metrics_daily", {
@@ -2135,8 +2194,8 @@ export const metricsDaily = pgTable("metrics_daily", {
 			name: "metrics_daily_workspace_id_fkey"
 		}).onDelete("cascade"),
 	primaryKey({ columns: [table.workspaceId, table.date, table.metric, table.dimension], name: "metrics_daily_pkey"}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'analytics.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'analytics.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'analytics.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const inventoryLevels = pgTable("inventory_levels", {
@@ -2164,8 +2223,8 @@ export const inventoryLevels = pgTable("inventory_levels", {
 			name: "inventory_levels_workspace_id_fkey"
 		}).onDelete("cascade"),
 	primaryKey({ columns: [table.variantId, table.locationId], name: "inventory_levels_pkey"}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'catalog.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const productTranslations = pgTable("product_translations", {
@@ -2190,8 +2249,8 @@ export const productTranslations = pgTable("product_translations", {
 			name: "product_translations_workspace_id_fkey"
 		}).onDelete("cascade"),
 	primaryKey({ columns: [table.productId, table.locale], name: "product_translations_pkey"}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'catalog.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'catalog.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const adMetricsDaily = pgTable("ad_metrics_daily", {
@@ -2224,8 +2283,8 @@ export const adMetricsDaily = pgTable("ad_metrics_daily", {
 			name: "ad_metrics_daily_ad_account_id_fkey"
 		}).onDelete("cascade"),
 	primaryKey({ columns: [table.adAccountId, table.campaignExternalId, table.creativeExternalId, table.date], name: "ad_metrics_daily_pkey"}),
-	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'ads.write'::text)`, withCheck: sql`app.has_permission(workspace_id, 'ads.write'::text)`  }),
-	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"] }),
+	pgPolicy("tenant_read", { as: "permissive", for: "select", to: ["authenticated"], using: sql`app.has_permission(workspace_id, 'ads.read'::text)` }),
+	pgPolicy("tenant_write", { as: "permissive", for: "all", to: ["authenticated"] }),
 ]);
 
 export const eventsDefault = pgTable("events_default", {
@@ -2245,6 +2304,6 @@ export const eventsDefault = pgTable("events_default", {
 	country: char({ length: 2 }),
 	props: jsonb(),
 }, (table) => [
-	index("events_default_workspace_id_occurred_at_idx").using("btree", table.workspaceId.asc().nullsLast().op("uuid_ops"), table.occurredAt.desc().nullsFirst().op("timestamptz_ops")),
+	index("events_default_workspace_id_occurred_at_idx").using("btree", table.workspaceId.asc().nullsLast().op("timestamptz_ops"), table.occurredAt.desc().nullsFirst().op("uuid_ops")),
 	primaryKey({ columns: [table.id, table.occurredAt], name: "events_default_pkey"}),
 ]);

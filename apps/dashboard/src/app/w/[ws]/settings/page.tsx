@@ -1,18 +1,19 @@
 import { Badge, Card, PageHeader } from '@commerceos/ui';
-import { Building2, ChevronRight, CreditCard, FileText, Globe, KeyRound, Palette, Receipt, Sparkles, Truck, Users, Wallet } from 'lucide-react';
+import { Building2, ChevronRight, CreditCard, FileText, Globe, KeyRound, Palette, Percent, Receipt, Sparkles, Truck, Users, Wallet } from 'lucide-react';
 import Link from 'next/link';
 
 const SECTIONS = [
   { key: 'team', label: 'Team & roles', description: 'Invite teammates and manage what they can access.', icon: Users },
   { key: 'general', label: 'General', description: 'Business details, legal identity, timezone.', icon: Building2 },
   { key: 'brand', label: 'Brand kit', description: 'Logo, colors, fonts and brand voice for AI.', icon: Palette, release: 'Sprint 4' },
-  { key: 'payments', label: 'Payments', description: 'Connect Stripe to accept payments.', icon: Wallet, release: 'Sprint 5' },
-  { key: 'shipping', label: 'Shipping & taxes', description: 'Zones, rates and tax rules.', icon: Truck, release: 'Sprint 5' },
+  { key: 'payments', label: 'Payments', description: 'Cards through Stripe, bank transfer, cash on delivery.', icon: Wallet },
+  { key: 'shipping', label: 'Shipping & taxes', description: 'Zones, rates and tax rules.', icon: Truck },
+  { key: 'discounts', label: 'Discounts', description: 'Discount codes for your store.', icon: Percent },
   { key: 'invoicing', label: 'Invoicing', description: 'Numbering, legal mentions and reminders.', icon: Receipt, release: 'Sprint 6' },
   { key: 'domains', label: 'Domains', description: 'Connect your own domain.', icon: Globe, release: 'Sprint 8' },
   { key: 'billing', label: 'Plan & billing', description: 'Your CommerceOS subscription and AI credits.', icon: CreditCard, release: 'Sprint 8' },
   { key: 'ai', label: 'AI', description: 'Default language, tone and credit usage.', icon: Sparkles },
-  { key: 'notifications', label: 'Notifications', description: 'Email templates and sender address.', icon: FileText, release: 'Sprint 5' },
+  { key: 'notifications', label: 'Notifications', description: 'Order emails, templates and sender address.', icon: FileText, release: 'Sprint 6' },
   { key: 'api', label: 'API keys', description: 'Programmatic access and webhooks.', icon: KeyRound, release: 'V2' },
 ];
 

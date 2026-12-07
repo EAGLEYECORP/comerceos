@@ -21,7 +21,7 @@ export default async function InventoryPage({ params, searchParams }: { params: 
 
   return (
     <>
-      <PageHeader title="Inventory" description="Stock is reduced automatically when orders are paid (from Sprint 5) and every change is recorded." />
+      <PageHeader title="Inventory" description="Orders hold stock as soon as they’re placed; it leaves the shelf when the order is paid or shipped. Every change is recorded." />
       {!sp.q && !filter && total === 0 ? (
         <EmptyState icon={<Boxes />} title="No stock to track yet" description="Products with stock tracking turned on appear here." action={<Button asChild><Link href={`/w/${ws}/products/new`}>Add product</Link></Button>} />
       ) : (

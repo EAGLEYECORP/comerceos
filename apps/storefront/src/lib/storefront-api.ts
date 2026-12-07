@@ -78,3 +78,31 @@ export type ProductDetail = {
 export function getProduct(siteId: string, handle: string) {
   return storefrontRpc<ProductDetail | null>('get_product', { p_site: siteId, p_handle: handle }, { siteId });
 }
+
+export type RpcResult<T> = { ok: true; data: T } | { ok: false; status: number; code?: string; message: string };
+
+/** Uncached RPC for writes and per-visitor reads; keeps the database's message for user-facing errors (22023). */
+export async function storefrontCall<T>(fn: string, args: Record<string, unknown>): Promise<RpcResult<T>> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return { ok: false, status: 503, message: 'The store is not available right now.' };
+  try {
+    const res = await fetch(`${url}/rest/v1/rpc/${fn}`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', 'Content-Profile': 'storefront', 'Accept-Profile': 'storefront' },
+      body: JSON.stringify(args),
+      cache: 'no-store',
+    });
+    if (res.ok) {
+      const body = await res.text(); // void functions answer with an empty body
+      return { ok: true, data: (body ? JSON.parse(body) : null) as T };
+    }
+    const err = (await res.json().catch(() => ({}))) as { code?: string; message?: string };
+    if (err.code === '22023' || err.code === 'P0002') return { ok: false, status: 422, code: err.code, message: err.message ?? 'Invalid request.' };
+    console.error(`[storefront] ${fn} failed: ${res.status} ${err.code ?? ''}`);
+    return { ok: false, status: 500, code: err.code, message: 'Something went wrong. Please try again.' };
+  } catch (e) {
+    console.error(`[storefront] ${fn} failed`, e);
+    return { ok: false, status: 503, message: 'The store is not reachable right now. Please try again.' };
+  }
+}

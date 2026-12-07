@@ -243,6 +243,58 @@ export type JobRow = {
   created_at: string; finished_at: string | null;
 };
 
+export type FinancialStatus = 'pending' | 'authorized' | 'paid' | 'partially_paid' | 'partially_refunded' | 'refunded' | 'voided';
+export type FulfillmentStatus = 'unfulfilled' | 'partial' | 'fulfilled' | 'returned';
+export type OrderAddress = { name: string; line1: string; line2: string | null; city: string; postal_code: string; region: string | null; country: string };
+export type OrderRow = {
+  id: string; workspace_id: string; site_id: string | null; number: string; public_token: string; customer_id: string | null;
+  email: string | null; phone: string | null; status: 'open' | 'completed' | 'cancelled'; financial_status: FinancialStatus;
+  fulfillment_status: FulfillmentStatus; currency: string; subtotal: number; discount_total: number; shipping_total: number;
+  tax_total: number; total: number; refunded_total: number; shipping_address: OrderAddress | null; billing_address: Json | null;
+  shipping_method: { id: string | null; name: string; amount: number; estimate: string | null } | null; discount_codes: string[];
+  tax_lines: { name: string; rate_bps: number; amount: number; inclusive: boolean }[]; source: string; notes: string | null; tags: string[];
+  placed_at: string; cancelled_at: string | null; created_at: string; updated_at: string;
+  checkout_state: 'awaiting_payment' | 'placed' | 'expired'; payment_method: string | null; expires_at: string | null; cart_id: string | null;
+};
+export type OrderItemRow = {
+  id: string; workspace_id: string; order_id: string; product_id: string | null; variant_id: string | null; title: string;
+  variant_title: string | null; sku: string | null; quantity: number; unit_price: number; discount_total: number; tax_total: number;
+  total: number; fulfilled_qty: number; image_path: string | null;
+};
+export type PaymentRow = {
+  id: string; workspace_id: string; order_id: string | null; invoice_id: string | null; gateway: string; gateway_ref: string | null;
+  status: 'pending' | 'succeeded' | 'failed' | 'refunded' | 'disputed'; amount: number; currency: string; fee: number | null;
+  method: string | null; raw: Json | null; created_at: string;
+};
+export type FulfillmentRow = {
+  id: string; workspace_id: string; order_id: string; location_id: string | null; items: Json; carrier: string | null;
+  tracking_number: string | null; tracking_url: string | null; status: string; estimated_delivery: string | null;
+  shipped_at: string | null; delivered_at: string | null; created_at: string; updated_at: string;
+};
+export type ManualMethod = { id: string; label: string; instructions: string; enabled: boolean };
+export type PaymentSettingsRow = {
+  workspace_id: string; manual_methods: ManualMethod[]; stripe_account_id: string | null; stripe_charges_enabled: boolean;
+  stripe_details_submitted: boolean; updated_at: string;
+};
+export type ShippingZoneRow = { id: string; workspace_id: string; name: string; countries: string[] };
+export type ShippingRateRow = {
+  id: string; workspace_id: string; zone_id: string; name: string; price: number; currency: string; min_subtotal: number | null;
+  max_subtotal: number | null; min_weight_grams: number | null; max_weight_grams: number | null; delivery_estimate: string | null;
+};
+export type TaxRateRow = {
+  id: string; workspace_id: string; name: string; country: string | null; region: string | null; rate_bps: number;
+  applies_to: 'all' | 'physical' | 'digital' | 'service' | 'shipping'; is_inclusive: boolean; priority: number;
+};
+export type DiscountRow = {
+  id: string; workspace_id: string; code: string | null; type: 'percentage' | 'fixed_amount' | 'free_shipping'; value: number;
+  currency: string | null; min_subtotal: number | null; applies_to: Json; usage_limit: number | null; per_customer_limit: number | null;
+  used_count: number; starts_at: string; ends_at: string | null; created_at: string;
+};
+type CustomerRow = {
+  id: string; workspace_id: string; email: string | null; phone: string | null; first_name: string | null; last_name: string | null;
+  stage: string; orders_count: number; total_spent: number; last_order_at: string | null; accepts_email_marketing: boolean; created_at: string;
+};
+
 type Table<Row> = { Row: Row; Insert: Partial<Row>; Update: Partial<Row>; Relationships: [] };
 
 export type Database = {
@@ -262,6 +314,16 @@ export type Database = {
       page_versions: Table<PageVersionRow>;
       navigation_menus: Table<NavigationMenuRow>;
       jobs: Table<JobRow>;
+      orders: Table<OrderRow>;
+      order_items: Table<OrderItemRow>;
+      payments: Table<PaymentRow>;
+      fulfillments: Table<FulfillmentRow>;
+      payment_settings: Table<PaymentSettingsRow>;
+      shipping_zones: Table<ShippingZoneRow>;
+      shipping_rates: Table<ShippingRateRow>;
+      tax_rates: Table<TaxRateRow>;
+      discounts: Table<DiscountRow>;
+      customers: Table<CustomerRow>;
     };
     Views: Record<never, never>;
     Functions: {
@@ -368,6 +430,10 @@ export type Database = {
         Returns: undefined;
       };
       publish_site: { Args: { p_workspace: string; p_site: string }; Returns: string };
+      mark_order_paid: { Args: { p_workspace: string; p_order: string }; Returns: undefined };
+      fulfill_order: { Args: { p_workspace: string; p_order: string; p_carrier?: string | null; p_tracking?: string | null; p_url?: string | null }; Returns: string };
+      cancel_order: { Args: { p_workspace: string; p_order: string; p_restock?: boolean }; Returns: undefined };
+      sales_summary: { Args: { p_workspace: string; p_days?: number }; Returns: { revenue: number; orders: number; unpaid: number; to_fulfill: number }[] };
       site_changes: {
         Args: { p_workspace: string; p_site: string };
         Returns: { unpublished_pages: number; theme_changed: boolean; menus_changed: boolean; status: string; published_at: string | null }[];

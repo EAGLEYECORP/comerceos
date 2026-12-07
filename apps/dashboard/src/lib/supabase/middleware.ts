@@ -2,7 +2,7 @@ import type { Database } from '@commerceos/db/types';
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
 
-const PUBLIC_PATHS = [/^\/login$/, /^\/signup$/, /^\/auth\//, /^\/invite\//];
+const PUBLIC_PATHS = [/^\/login$/, /^\/signup$/, /^\/auth\//, /^\/invite\//, /^\/api\/webhooks\//];
 const AUTH_PAGES = [/^\/login$/, /^\/signup$/];
 
 /** Refreshes the Supabase session cookie and gates authenticated routes. */

@@ -1,5 +1,6 @@
 import { googleFontsHref, SiteFooter, SiteHeader, ThemeRoot } from '@commerceos/blocks';
 import type { Metadata, Viewport } from 'next';
+import { CartLink } from '@/components/cart-link';
 import { absoluteUrl, getSite, renderCtx } from '@/lib/site';
 
 type Props = { params: Promise<{ siteId: string }> };
@@ -30,7 +31,7 @@ export default async function SiteLayout({ children, params }: Props & { childre
       <link rel="stylesheet" href={googleFontsHref(site.theme)} precedence="default" />
       <ThemeRoot theme={site.theme} className="flex min-h-dvh flex-col">
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:p-3">Skip to content</a>
-        <SiteHeader name={site.name} logoPath={site.logoPath} menu={site.menus.header} ctx={ctx} />
+        <SiteHeader name={site.name} logoPath={site.logoPath} menu={site.menus.header} ctx={ctx} cart={<CartLink />} />
         <main id="main" className="flex-1">{children}</main>
         <SiteFooter name={site.name} menu={site.menus.footer} legalName={site.legalName} />
       </ThemeRoot>

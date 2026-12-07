@@ -47,7 +47,10 @@ jobs:
       - name: Apply migrations and run SQL test suites
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
-        run: bash supabase/tests/run.sh
+        run: |
+          bash supabase/tests/run.sh
+          # 20 parallel buyers race for the last unit: exactly one may win.
+          bash supabase/tests/concurrency.sh
 
   e2e:
     name: End-to-end (local Supabase)
@@ -94,6 +97,8 @@ jobs:
           # Website generator: runs its own dashboard (port 3200) and a mock Anthropic API,
           # kills the dashboard mid-generation and checks the job resumes.
           E2E_STORE_URL_TEMPLATE='http://{sub}.localhost:3001' pnpm --filter @commerceos/dashboard e2e:launch
+          # Checkout: runs its own dashboard (3300) + storefront (3301) and a mock Stripe API (4020).
+          DATABASE_URL=postgresql://postgres:postgres@127.0.0.1:54322/postgres pnpm --filter @commerceos/dashboard e2e:checkout
       - uses: actions/upload-artifact@v4
         if: always()
         with:

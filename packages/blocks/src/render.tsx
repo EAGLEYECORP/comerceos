@@ -28,7 +28,8 @@ export function ThemeRoot({ theme, children, className }: { theme: Theme; childr
   );
 }
 
-export function SiteHeader({ name, logoPath, menu, ctx }: { name: string; logoPath?: string | null; menu: MenuItem[]; ctx: RenderContext }) {
+/** `cart` is the storefront's live cart link (a client component), rendered after search. */
+export function SiteHeader({ name, logoPath, menu, ctx, cart }: { name: string; logoPath?: string | null; menu: MenuItem[]; ctx: RenderContext; cart?: React.ReactNode }) {
   return (
     <header className="sticky top-0 z-30 border-b backdrop-blur" style={{ borderColor: 'var(--c-border)', background: 'color-mix(in srgb, var(--c-bg) 88%, transparent)' }}>
       <Container className="flex h-16 items-center gap-6">
@@ -39,6 +40,7 @@ export function SiteHeader({ name, logoPath, menu, ctx }: { name: string; logoPa
           {menu.map((m) => <a key={m.href + m.label} href={m.href} className="no-underline opacity-80 hover:opacity-100">{m.label}</a>)}
         </nav>
         <a href="/search" aria-label="Search" className="ml-auto rounded-full p-2 md:ml-0"><Search className="size-5" aria-hidden /></a>
+        {cart}
         <details className="relative md:hidden">
           <summary className="list-none rounded-full p-2" aria-label="Menu"><Menu className="size-5" aria-hidden /></summary>
           <nav aria-label="Mobile" className="absolute right-0 mt-2 grid min-w-48 gap-1 rounded-xl border p-2 shadow-lg" style={{ background: 'var(--c-bg)', borderColor: 'var(--c-border)' }}>
